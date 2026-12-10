@@ -2,7 +2,7 @@
 // Environment: D1 binding SISE_DB, secret SISE_ADMIN_TOKEN; DEV_SKIP_OWNERSHIP=1 skips the ownerOf check (local dev only).
 import { secp256k1, keccak_256 } from './_vendor/noble.js';
 import TOKENS from '../../../sise/data/tokens.json';
-import SCHEMA from './schema.sql';
+import SCHEMA from './_schema.js';
 
 export const SISE_NFT = '0x03b9168bf9ae91e13b2a0f94d310903feeccb957';
 export const CRONOS_RPC = 'https://evm.cronos.org';
