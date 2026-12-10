@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISE Games — Six &amp; Seven</title>
+<meta name="description" content="Two games for SISE (Six & Seven) NFT holders on Cronos: the SISE Challenge and SISE Fantasy.">
+<meta name="theme-color" content="#07050d">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="SISE Games">
+<meta property="og:description" content="Hold a picked SISE when the draw hits. Or draft 5 of yours and play their coins for a week.">
+<meta property="og:image" content="assets/img/sise-67.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Dela+Gothic+One&family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sise.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><b>6</b><b>7</b><span>SISE GAMES</span></a>
+  <nav class="nav"><a href="./" aria-current="page">Home</a><a href="challenge.html">Challenge</a><a href="fantasy.html">Fantasy</a></nav>
+  <div class="spacer"></div>
+  <div id="wallet-slot"></div>
+</div></header>
+
+<main>
+  <section class="hero"><div class="wrap">
+    <div>
+      <div class="sixseven" aria-hidden="true"><span class="n6">6</span><span class="n7">7</span><i class="beam"></i></div>
+      <h1>SISE Games</h1>
+      <p class="lead">Two games for Six &amp; Seven holders on Cronos. Hunt the picked SISE before the draw, or draft five of yours and let their coins fight for the week.</p>
+      <div class="ctas">
+        <a class="btn big" href="challenge.html">The Challenge</a>
+        <a class="btn big pink" href="fantasy.html">SISE Fantasy</a>
+      </div>
+      <p id="you" class="small muted" style="margin-top:18px"></p>
+    </div>
+    <div class="collage" aria-hidden="true">
+      <img src="assets/img/sise-67.webp" alt="" width="480" height="480">
+      <img src="assets/img/sise-1234.webp" alt="" width="480" height="480">
+      <img src="assets/img/sise-2077.webp" alt="" width="480" height="480">
+      <img src="assets/img/sise-3456.webp" alt="" width="480" height="480">
+      <img src="assets/img/sise-4242.webp" alt="" width="480" height="480">
+      <img src="assets/img/sise-667.webp" alt="" width="480" height="480">
+    </div>
+  </div></section>
+
+  <section><div class="wrap grid2">
+    <article class="card game">
+      <span class="label">Game 1 · no entry needed</span>
+      <h3>The <span class="six">Challenge</span></h3>
+      <p class="muted">A handful of SISE get picked at random from a Cronos block hash nobody could know in advance. Hold one when the draw block lands and you're in.</p>
+      <ul>
+        <li>Each picked SISE is one ticket. Hold three, get three.</li>
+        <li>Buy, trade or already hold: all that counts is the owner at the draw.</li>
+        <li>Every pick and every draw can be recomputed by anyone.</li>
+      </ul>
+      <div class="row"><a class="btn" href="challenge.html">See the picks</a></div>
+    </article>
+    <article class="card game pinkglow">
+      <span class="label">Game 2 · weekly · free</span>
+      <h3>SISE <span class="seven">Fantasy</span></h3>
+      <p class="muted">Every SISE carries a coin. Draft five of yours with five different coins, crown a captain, and score what those coins do this week.</p>
+      <ul>
+        <li>Score = the % move of each coin, captain counts double.</li>
+        <li>Lineups lock Monday 00:00 UTC. One signature, no gas.</li>
+        <li>Best team takes the pot.</li>
+      </ul>
+      <div class="row"><a class="btn pink" href="fantasy.html">Draft a team</a></div>
+    </article>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="section-head"><h2>Right now</h2><a href="challenge.html" class="small">All rounds →</a></div>
+    <div class="grid2">
+      <div class="card" id="teaser-challenge"><div class="skeleton"></div></div>
+      <div class="card" id="teaser-fantasy"><div class="skeleton"></div></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>SISE Games · for Six &amp; Seven holders · <a href="https://sise.lol/" rel="noopener">sise.lol</a></span>
+  <span>Hosted by <a href="https://brozo.co/" rel="noopener">brozo.co</a></span>
+</div></footer>
+<script type="module" src="assets/js/home.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISE Fantasy — Six &amp; Seven</title>
+<meta name="description" content="SISE Fantasy: draft 5 SISE with different coins, pick a captain, score the week.">
+<meta name="theme-color" content="#07050d">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="SISE Games">
+<meta property="og:description" content="Hold a picked SISE when the draw hits. Or draft 5 of yours and play their coins for a week.">
+<meta property="og:image" content="assets/img/sise-67.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Dela+Gothic+One&family=Onest:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sise.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><b>6</b><b>7</b><span>SISE GAMES</span></a>
+  <nav class="nav"><a href="./">Home</a><a href="challenge.html">Challenge</a><a href="fantasy.html" aria-current="page">Fantasy</a></nav>
+  <div class="spacer"></div>
+  <div id="wallet-slot"></div>
+</div></header>
+
+<main>
+  <section class="hero" style="padding-bottom:10px"><div class="wrap" style="display:block">
+    <span class="label">Game 2 · SISE Fantasy</span>
+    <h1 style="margin-top:10px">SISE <span class="seven">Fantasy</span></h1>
+    <p class="lead">Draft five of your SISE with five different coins, crown a captain, and score what those coins do this week. Free to play, one signature, no gas.</p>
+  </div></section>
+
+  <section style="padding-top:20px"><div class="wrap" id="round"><div class="card"><div class="skeleton"></div></div></div></section>
+
+  <section id="draft-section" class="hidden" style="padding-top:0"><div class="wrap">
+    <div class="card lineup" id="lineup"></div>
+    <div class="section-head" style="margin-top:28px"><h2>Your SISE</h2><span id="holdcount" class="pill"></span></div>
+    <div id="filters" class="filters"></div>
+    <div id="mine" class="tiles"></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <div class="section-head"><h2>Leaderboard</h2><span id="boardnote" class="small muted"></span></div>
+    <div class="card scroll-x" id="board"><div class="skeleton"></div></div>
+  </div></section>
+
+  <section><div class="wrap grid2">
+    <div class="card">
+      <h2>Rules</h2>
+      <ol class="steps">
+        <li><b>Team.</b> Exactly 5 SISE from your wallet, all with <b>different coins</b> (the <i>Coin</i> trait). SISE without a coin and the 1/1s play as $SISE, so they clash with a SISE-coin one. FoC has no price source yet: allowed, but it scores 0.</li>
+        <li><b>Captain.</b> One of the five scores double.</li>
+        <li><b>Round.</b> Monday 00:00 UTC to the next Monday 00:00 UTC. Lineups lock at the start. One team per wallet; edit it as often as you like before the lock.</li>
+        <li><b>Score.</b> Each slot scores the coin's % price change over the week, capped at ±100% so a thin pool can't decide it. Team score = sum, captain doubles its capped value.</li>
+        <li><b>Hold them.</b> Ownership is checked when you save and again at the close. A SISE that left your wallet scores 0.</li>
+        <li><b>Prices.</b> Snapshotted at lock and close: majors from CoinGecko, Cronos coins from their deepest Dexscreener pair.</li>
+        <li><b>Prize.</b> Top team takes the week's pot. Ties split it evenly.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="section-head" style="margin-bottom:12px"><h2 style="margin:0">Coins</h2><span class="small muted">price now · SISE with it</span></div>
+      <div id="coins" class="coins"><div class="skeleton"></div></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>SISE Games · for Six &amp; Seven holders · <a href="https://sise.lol/" rel="noopener">sise.lol</a></span>
+  <span>Hosted by <a href="https://brozo.co/" rel="noopener">brozo.co</a></span>
+</div></footer>
+<script type="module" src="assets/js/fantasy.js"></script>
+</body>
+</html>
