@@ -2,3 +2,6 @@
 /thane-test/*   https://thanetcg.com/play/ 301
 /thane          https://thanetcg.com/play/ 301
 /thane/*        https://thanetcg.com/play/:splat 301
+/sise            https://thanetcg.com/sise/games/ 301
+/sise/*          https://thanetcg.com/sise/games/:splat 301
+/api/sise/*      https://thanetcg.com/api/sise/:splat 308
