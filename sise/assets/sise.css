@@ -248,13 +248,8 @@ footer a { color: var(--ash); }
   .table .num { white-space: nowrap; }
 }
 
-/* Nav pill: link to the SISE vs Brozo beta on thanetcg.com */
-.nav a.nav-pill { margin-left: 6px; color: var(--void); background: linear-gradient(90deg, var(--six), var(--seven)); box-shadow: 0 0 14px rgba(255,47,210,.25); }
-.nav a.nav-pill:hover, .nav a.nav-pill:focus-visible { color: var(--void); background: linear-gradient(90deg, var(--six), var(--seven)); filter: brightness(1.1); }
 .nav a { white-space: nowrap; }
 @media (max-width: 640px) {
   .nav { justify-content: flex-start; flex-wrap: wrap; gap: 6px 2px; font-size: 12px; letter-spacing: .04em; }
   .nav a { padding: 6px 9px; }
-  .nav a.nav-pill { margin-left: auto; }
-  .nav-pill .long { display: none; }
 }
