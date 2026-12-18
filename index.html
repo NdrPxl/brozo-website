@@ -584,13 +584,13 @@
             opacity: 0.7;
         }
 
-        /* ============== GAMES & PARTNERS ============== */
+        /* ============== GAMES ============== */
         .games-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 28px;
             max-width: 980px;
-            margin: 0 auto 64px;
+            margin: 0 auto;
         }
 
         .game-card {
@@ -639,60 +639,6 @@
             letter-spacing: 2px;
         }
 
-        .partners-label {
-            text-align: center;
-            color: var(--brozo-neon);
-            font-family: var(--font-mono);
-            font-size: 12px;
-            letter-spacing: 3px;
-            margin-bottom: 18px;
-        }
-
-        .partners-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 28px;
-            max-width: 980px;
-            margin: 0 auto;
-        }
-
-        .partner-card {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            padding: 18px;
-            background: var(--brozo-ink);
-            border: 1px solid #222;
-            border-radius: 14px;
-            text-decoration: none;
-            color: var(--brozo-bone);
-            transition: border-color 0.3s ease;
-        }
-
-        .partner-card:hover { border-color: var(--brozo-neon); }
-
-        .partner-card img {
-            width: 72px;
-            height: 72px;
-            border-radius: 10px;
-            object-fit: cover;
-            flex-shrink: 0;
-        }
-
-        .partner-name {
-            display: block;
-            font-size: 17px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 2px;
-        }
-
-        .partner-text {
-            color: var(--brozo-ash);
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
         /* ============== RESPONSIVE ============== */
         @media (max-width: 900px) {
             .strip {
@@ -705,8 +651,7 @@
 
             .bracket { display: none; }
 
-            .games-grid,
-            .partners-grid {
+            .games-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -850,7 +795,7 @@
         </div>
     </section>
 
-    <!-- GAMES & PARTNERS -->
+    <!-- GAMES -->
     <section class="section" id="games">
         <div class="container">
             <div class="section-eyebrow reveal">// PLAY</div>
@@ -874,24 +819,6 @@
                         <h3 class="game-card-title">BROZO PROTOCOL</h3>
                         <p class="game-card-text">First-person shooter. Rogue Brozos, the SISE 6 and 7, a leaderboard to climb.</p>
                         <span class="game-card-go">JOIN THE BETA &rarr;</span>
-                    </div>
-                </a>
-            </div>
-
-            <div class="partners-label reveal">// PARTNERS</div>
-            <div class="partners-grid">
-                <a class="partner-card reveal" href="https://sise.lol" target="_blank">
-                    <img src="images/games/sise.webp" alt="SISE" loading="lazy">
-                    <div>
-                        <span class="partner-name">SISE</span>
-                        <span class="partner-text">The Six &amp; Seven crew on Cronos, and the other side of every match in Thane and Brozo Protocol.</span>
-                    </div>
-                </a>
-                <a class="partner-card reveal" href="https://goldknightskingdom.com" target="_blank">
-                    <img src="images/games/gold-knights-crest.webp" alt="Gold Knights Kingdom crest" loading="lazy">
-                    <div>
-                        <span class="partner-name">GOLD KNIGHTS KINGDOM</span>
-                        <span class="partner-text">Knight Castles on Cronos. Every castle holder shares the kingdom's payouts equally.</span>
                     </div>
                 </a>
             </div>
