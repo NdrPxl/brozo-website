@@ -584,6 +584,115 @@
             opacity: 0.7;
         }
 
+        /* ============== GAMES & PARTNERS ============== */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            max-width: 980px;
+            margin: 0 auto 64px;
+        }
+
+        .game-card {
+            display: block;
+            background: var(--brozo-ink);
+            border: 1px solid #222;
+            border-radius: 14px;
+            overflow: hidden;
+            text-decoration: none;
+            color: var(--brozo-bone);
+            transition: border-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .game-card:hover {
+            border-color: var(--brozo-neon);
+            transform: translateY(-4px);
+        }
+
+        .game-card img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            display: block;
+        }
+
+        .game-card-body { padding: 20px 22px 24px; }
+
+        .game-card-title {
+            font-family: var(--font-display);
+            font-size: 28px;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .game-card-text {
+            color: var(--brozo-ash);
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+
+        .game-card-go {
+            color: var(--brozo-neon);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .partners-label {
+            text-align: center;
+            color: var(--brozo-neon);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-bottom: 18px;
+        }
+
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .partner-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 18px;
+            background: var(--brozo-ink);
+            border: 1px solid #222;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--brozo-bone);
+            transition: border-color 0.3s ease;
+        }
+
+        .partner-card:hover { border-color: var(--brozo-neon); }
+
+        .partner-card img {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .partner-name {
+            display: block;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        .partner-text {
+            color: var(--brozo-ash);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
         /* ============== RESPONSIVE ============== */
         @media (max-width: 900px) {
             .strip {
@@ -595,6 +704,11 @@
             }
 
             .bracket { display: none; }
+
+            .games-grid,
+            .partners-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         @media (max-width: 768px) {
@@ -636,6 +750,7 @@
             <div class="nav-links">
                 <a href="#collection" class="nav-link">Collection</a>
                 <a href="#utility" class="nav-link">Utility</a>
+                <a href="#games" class="nav-link">Games</a>
                 <a href="ordinals.html" class="nav-link">Ordinals</a>
             </div>
 
@@ -731,6 +846,54 @@
             <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 50px;">
                 <a href="https://app.ebisusbay.com/collection/cronos/brozo" class="cta-legacy" target="_blank">View on Ebisu's Bay</a>
                 <a href="ordinals.html" class="cta-legacy">View Ordinals</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- GAMES & PARTNERS -->
+    <section class="section" id="games">
+        <div class="container">
+            <div class="section-eyebrow reveal">// PLAY</div>
+            <h2 class="section-title reveal">NEW GAMES. <span style="color: var(--brozo-neon);">FREE TO PLAY.</span></h2>
+            <p class="section-subtitle reveal">
+                Built by Thane &amp; Co. with the Brozo crew on the cards and in the crosshairs. No download, no wallet needed to play.
+            </p>
+
+            <div class="games-grid">
+                <a class="game-card reveal" href="https://thanetcg.com/sise/about/" target="_blank">
+                    <img src="images/games/thane-sise-vs-brozo.webp" alt="Thane: SISE vs Brozo, a free card game in your browser" loading="lazy">
+                    <div class="game-card-body">
+                        <h3 class="game-card-title">THANE: SISE VS BROZO</h3>
+                        <p class="game-card-text">The card game's open beta: SISE houses against Brozo districts, one leaderboard.</p>
+                        <span class="game-card-go">JOIN THE BETA &rarr;</span>
+                    </div>
+                </a>
+                <a class="game-card reveal" href="https://thanetcg.com/fps/" target="_blank">
+                    <img src="images/games/brozo-protocol.webp" alt="Brozo Protocol, a free first-person shooter in your browser" loading="lazy">
+                    <div class="game-card-body">
+                        <h3 class="game-card-title">BROZO PROTOCOL</h3>
+                        <p class="game-card-text">First-person shooter. Rogue Brozos, the SISE 6 and 7, a leaderboard to climb.</p>
+                        <span class="game-card-go">JOIN THE BETA &rarr;</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="partners-label reveal">// PARTNERS</div>
+            <div class="partners-grid">
+                <a class="partner-card reveal" href="https://sise.lol" target="_blank">
+                    <img src="images/games/sise.webp" alt="SISE" loading="lazy">
+                    <div>
+                        <span class="partner-name">SISE</span>
+                        <span class="partner-text">The Six &amp; Seven crew on Cronos, and the other side of every match in Thane and Brozo Protocol.</span>
+                    </div>
+                </a>
+                <a class="partner-card reveal" href="https://goldknightskingdom.com" target="_blank">
+                    <img src="images/games/gold-knights-crest.webp" alt="Gold Knights Kingdom crest" loading="lazy">
+                    <div>
+                        <span class="partner-name">GOLD KNIGHTS KINGDOM</span>
+                        <span class="partner-text">Knight Castles on Cronos. Every castle holder shares the kingdom's payouts equally.</span>
+                    </div>
+                </a>
             </div>
         </div>
     </section>
