@@ -141,7 +141,7 @@
 
         .nav-link:hover { color: var(--brozo-neon); }
 
-        .social-links { display: flex; gap: 18px; }
+        .social-links { display: flex; align-items: center; gap: 18px; }
 
         .social-icon {
             color: var(--brozo-bone);
@@ -676,6 +676,7 @@
             transform: translateY(0);
         }
     </style>
+    <script src="account.js" defer></script>
 </head>
 <body>
     <!-- Background grain -->
@@ -709,6 +710,7 @@
                 <a href="https://t.me/brozocro" class="social-icon" target="_blank" aria-label="Telegram">
                     <i class="fab fa-telegram"></i>
                 </a>
+                <div data-account></div>
             </div>
         </div>
     </nav>

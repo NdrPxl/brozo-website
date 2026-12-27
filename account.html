@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>My Brozos | Brozo</title>
+    <link rel="icon" href="images/brozo.ico?v=3" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { min-height: 100vh; background: #0A0A0A; color: #F4F4F4; font-family: 'Montserrat', sans-serif; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+        nav img { height: 36px; display: block; }
+        h1 { font: 400 clamp(44px, 8vw, 72px)/1 'Bebas Neue', sans-serif; letter-spacing: 1px; margin: 24px 0 10px; }
+        #status { color: #B8B8B8; line-height: 1.6; max-width: 640px; min-height: 1.6em; }
+        #status a { color: #00EFFF; }
+        .big { display: inline-block; margin-top: 18px; padding: 12px 24px; border-radius: 999px; background: #00EFFF; color: #0A0A0A !important; font-weight: 700; text-decoration: none; }
+        #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; margin-top: 28px; list-style: none; }
+        #grid li { border: 1px solid rgba(0, 239, 255, 0.2); border-radius: 10px; overflow: hidden; background: #141414; }
+        #grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; object-position: bottom; background: #1B2E3C; }
+        #grid span { display: block; padding: 10px 12px; font: 700 14px 'JetBrains Mono', monospace; }
+        #more { margin-top: 24px; padding: 12px 24px; border: 1px solid #00EFFF; border-radius: 999px; background: none; color: #00EFFF; font: 600 14px 'Montserrat', sans-serif; cursor: pointer; }
+        [hidden] { display: none !important; }
+    </style>
+    <script src="account.js" defer></script>
+</head>
+<body>
+    <div class="wrap">
+        <nav><a href="index.html" aria-label="Brozo home"><img src="images/logo_blue_small.png" alt="Brozo"></a><div data-account></div></nav>
+        <main>
+            <h1>My Brozos</h1>
+            <p id="status" role="status">Loading…</p>
+            <ul id="grid"></ul>
+            <button id="more" type="button" hidden>Show more</button>
+        </main>
+    </div>
+    <script>
+        const $ = (s) => document.querySelector(s), STEP = 60;
+        const DISCORD = '<a href="https://discord.gg/KF4pNxpwRv" target="_blank" rel="noopener">Brozo Discord</a>';
+        const WHY = {
+            none: `We found no Cronos wallet on your Discord account. Add one with Flipsuite Verify in the ${DISCORD}, then come back.`,
+            not_verified: `To see your Brozos here, verify your wallet once with Flipsuite in the ${DISCORD}. You never connect it on this site.`,
+            private: `Your wallets are set to private in Flipsuite. To see your Brozos here, allow sharing in your Flipsuite privacy settings.`,
+            unavailable: 'We could not look up your Brozos right now. Please try again in a few minutes.',
+        };
+        let ids = [], shown = 0;
+        function more() {
+            for (const id of ids.slice(shown, shown + STEP)) {
+                const li = document.createElement('li'), img = new Image(), name = document.createElement('span');
+                img.loading = 'lazy'; img.alt = ''; img.onerror = () => { img.style.visibility = 'hidden'; }; img.src = `https://thanetcg.com/img/brozo/cutw/${id}.webp`;
+                name.textContent = `Brozo #${id}`; li.append(img, name); $('#grid').append(li);
+            }
+            shown = Math.min(ids.length, shown + STEP); $('#more').hidden = shown >= ids.length;
+        }
+        $('#more').onclick = more;
+        document.addEventListener('brozo-account', async ({ detail: me }) => {
+            if (!me) { $('#status').textContent = 'Accounts are not available right now. Please try again later.'; return; }
+            if (!me.signedIn) { $('#status').innerHTML = `Sign in with Discord to see your Brozos. No wallet needed.<br><a class="big" href="${BrozoAccount.start()}">Sign in with Discord</a>`; return; }
+            let r; try { r = await (await fetch('/api/account/brozos')).json(); } catch { r = {}; }
+            if (r.status !== 'ok') { $('#status').innerHTML = WHY[r.status] || WHY.unavailable; return; }
+            ids = r.ids; $('#status').textContent = ids.length ? `You hold ${ids.length} ${ids.length === 1 ? 'Brozo' : 'Brozos'}. Only you can see this page.` : 'No Brozos in your verified Cronos wallets yet.';
+            more();
+        });
+    </script>
+</body>
+</html>

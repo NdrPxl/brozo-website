@@ -61,7 +61,7 @@
             letter-spacing: 1.5px; text-transform: uppercase; transition: color 0.25s ease;
         }
         .nav-link:hover, .nav-link.active { color: var(--brozo-neon); }
-        .social-links { display: flex; gap: 18px; }
+        .social-links { display: flex; align-items: center; gap: 18px; }
         .social-icon { color: var(--brozo-bone); font-size: 20px; transition: color 0.25s ease; }
         .social-icon:hover { color: var(--brozo-neon); }
 
@@ -177,7 +177,7 @@
         @media (max-width: 760px) {
             .nav-links { gap: 16px; }
             .nav-link { font-size: 12px; }
-            .social-links { display: none; }
+            .social-links .social-icon { display: none; }
             .controls { top: 65px; }
             .filters-btn { display: inline-flex; }
             .filters { display: none; }
@@ -194,6 +194,7 @@
             .modal-info { padding: 20px 16px 28px; }
         }
     </style>
+    <script src="account.js" defer></script>
 </head>
 <body>
     <div class="grain"></div>
@@ -209,6 +210,7 @@
                 <a href="https://discord.gg/KF4pNxpwRv" class="social-icon" target="_blank" aria-label="Discord"><i class="fab fa-discord"></i></a>
                 <a href="https://x.com/BrozoCro" class="social-icon" target="_blank" aria-label="X"><i class="fab fa-twitter"></i></a>
                 <a href="https://t.me/brozocro" class="social-icon" target="_blank" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
+                <div data-account></div>
             </div>
         </div>
     </nav>
