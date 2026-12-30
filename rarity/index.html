@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rarity &amp; best value</title>
+<meta name="description" content="Live NFT rarity ranking — Combined or OpenRarity, best value against live Ebisu's Bay listings, whole-collection view, and a wallet rarity lookup.">
+<meta name="theme-color" content="#15161b">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* base (self-contained, from the Thane sise.css subset this page uses) */
+  :root { --bg: #15161b; --panel: #22242d; --paper: #f6efe0; --muted: #b9b09f; --yellow: #ffc93c; --ink: #14110f; --blue: #2a5cf0; --line: rgba(246,239,224,.14); --display: 'Bowlby One', Impact, sans-serif; --body: 'IBM Plex Sans', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--paper); font: 400 16px/1.5 var(--body); }
+  a { color: var(--yellow); }
+  img { max-width: 100%; display: block; }
+  h1 { font-family: var(--display); font-weight: 400; line-height: 1.05; margin: 0 0 .5em; letter-spacing: .01em; font-size: clamp(2.1rem, 7vw, 4.2rem); }
+  .wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+  .row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem 1.1rem; border-radius: 10px; border: 2px solid var(--ink); background: var(--yellow); color: var(--ink); font: 700 1rem var(--body); text-decoration: none; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+  .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  .btn.ghost { background: transparent; color: var(--paper); border-color: var(--line); box-shadow: none; }
+  .btn.ghost:hover { border-color: var(--yellow); color: var(--yellow); }
+  .btn.small { min-height: 34px; padding: .3rem .7rem; font-size: .88rem; }
+  .sub { color: var(--muted, #9aa); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: flex-end; margin: .8rem 0 .4rem; }
+  .toolbar .grow { flex: 1 1 auto; }
+  .field { display: flex; flex-direction: column; gap: .3rem; }
+  .field > span { font-size: .82rem; color: var(--muted, #9aa); }
+  .toolbar select, .toolbar input[type=search] { width: auto; min-width: 8.5rem; }
+  .toolbar input#q { min-width: 6rem; }
+  .toolbar .btn { margin-bottom: 1px; }
+  /* segmented toggles */
+  .seg { display: inline-flex; border: 1px solid var(--line, #2a2d36); border-radius: 10px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--muted, #9aa); border: 0; padding: .5rem .8rem; font: inherit; cursor: pointer; min-height: 44px; }
+  .seg button[aria-pressed="true"] { background: var(--yellow, #ffd23f); color: #15161b; font-weight: 700; }
+  .wallet { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: flex-end; margin: .2rem 0 1rem; padding: .7rem .8rem; border: 1px dashed var(--line, #2a2d36); border-radius: 12px; }
+  .wallet .grow { flex: 1 1 22rem; }
+  .wallet input { width: 100%; min-width: 0; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
+  .card { background: var(--panel, #1b1d24); border: 1px solid var(--line, #2a2d36); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .card .thumb { aspect-ratio: 1/1; background: #0d0e12 center/cover no-repeat; display: block; }
+  .card .pos { position: absolute; top: .5rem; left: .5rem; background: var(--yellow, #ffd23f); color: #15161b; font-weight: 700; font-size: .8rem; border-radius: 999px; padding: .12rem .55rem; }
+  .card .listed { position: absolute; top: .5rem; right: .5rem; background: rgba(21,22,27,.85); color: var(--yellow,#ffd23f); font-weight: 700; font-size: .72rem; border-radius: 999px; padding: .12rem .5rem; }
+  .card .body { padding: .6rem .7rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
+  .card .name { font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+  .card .price { white-space: nowrap; color: var(--yellow, #ffd23f); font-weight: 700; }
+  .card .price.none { color: var(--muted,#9aa); font-weight: 500; }
+  .card .meta { font-size: .82rem; color: var(--muted, #9aa); display: flex; flex-wrap: wrap; gap: .25rem .7rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+  .chip { font-size: .72rem; padding: .1rem .45rem; border-radius: 999px; border: 1px solid var(--line, #2a2d36); color: var(--muted, #9aa); }
+  .chip.hot { border-color: #e0574c; color: #ff8178; }
+  .chip.warm { border-color: #c9a227; color: #ffd23f; }
+  .chip.career { border-color: #5fd08a; color: #8be0ad; }
+  .rk { font-weight: 700; font-size: .78rem; padding: .08rem .45rem; border-radius: 6px; white-space: nowrap; }
+  .rk.t5 { color: #15161b; background: #ffd23f; }
+  .rk.t4 { color: #fff; background: #8b5cf6; }
+  .rk.t3 { color: #fff; background: #3b82f6; }
+  .rk.t2 { color: #0c1a10; background: #5fd08a; }
+  .rk.t1 { color: var(--muted, #9aa); border: 1px solid var(--line, #2a2d36); }
+  .legend .rk, .legend .chip { margin: 0 .15rem; }
+  .card .acts { margin-top: .15rem; display: flex; gap: .4rem; }
+  .card .acts .btn { flex: 1 1 0; }
+  .stat { font-variant-numeric: tabular-nums; }
+  .legend { font-size: .82rem; color: var(--muted, #9aa); line-height: 1.5; }
+  .err { color: #ff8178; }
+  select, input[type=search], input[type=text] { background: var(--panel, #1b1d24); color: inherit; border: 1px solid var(--line, #2a2d36); border-radius: 10px; padding: .4rem .6rem; font: inherit; }
+</style>
+</head>
+<body>
+<main class="wrap stack" style="padding:1.5rem 0 4rem">
+  <div class="row" style="align-items:center;gap:.7rem">
+    <a id="avlink" href="#" target="_blank" rel="noopener" hidden><img id="avimg" src="" alt="" width="44" height="44" style="border-radius:10px;display:block"></a>
+    <div>
+      <h1 id="h1" style="margin:0">rarity &amp; best value</h1>
+      <p class="sub" style="margin:.1rem 0 0">Live from Ebisu's Bay. Rank what's for sale by best value, browse the whole collection, or check a wallet.</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <label class="field"><span>View</span>
+      <span class="seg" id="view" role="tablist">
+        <button type="button" data-v="sale" aria-pressed="true">For sale</button>
+        <button type="button" data-v="all" aria-pressed="false">Whole collection</button>
+      </span>
+    </label>
+    <label class="field"><span>Rarity method</span>
+      <span class="seg" id="method">
+        <button type="button" data-m="rc" aria-pressed="true">Combined</button>
+        <button type="button" data-m="ro" aria-pressed="false">OpenRarity</button>
+      </span>
+    </label>
+    <label class="field"><span>Show</span>
+      <select id="limit">
+        <option value="35" selected>top 35</option>
+        <option value="50">top 50</option>
+        <option value="100">top 100</option>
+        <option value="250">top 250</option>
+        <option value="0">all</option>
+      </select>
+    </label>
+    <label class="field"><span>Sort</span>
+      <select id="sort"></select>
+    </label>
+    <label class="field"><span>Token</span>
+      <input type="search" id="q" placeholder="e.g. 2744">
+    </label>
+    <span class="grow"></span>
+    <span class="sub stat" id="count" style="align-self:center"></span>
+    <button type="button" class="btn ghost small" id="refresh">Refresh</button>
+  </div>
+
+  <div class="wallet">
+    <label class="field grow"><span id="wlabel">Your wallet — see the rarity of the NFTs you own</span>
+      <input type="text" id="addr" placeholder="0x… Cronos address" autocomplete="off" spellcheck="false">
+    </label>
+    <button type="button" class="btn small" id="load">Load wallet</button>
+    <button type="button" class="btn ghost small" id="clearw" hidden>Clear</button>
+    <span class="sub" id="wstatus" style="align-self:center"></span>
+  </div>
+
+  <details style="margin:.2rem 0 1rem">
+    <summary class="sub">How the ranking works</summary>
+    <div class="legend" style="margin-top:.6rem">
+      <p><strong>Rarity method</strong> — <em>OpenRarity</em> is the industry-standard score: it sums each trait's information content (−log₂ of how common the trait is) and counts a <em>missing</em> trait as its own value. <em>Combined</em> (default) blends OpenRarity (overall rarity, 70%) with the <em>single rarest-trait</em> signal (30%), so an NFT with one standout chase trait ranks up even when its other traits are ordinary.</p>
+      <p><strong>Best value</strong> (For sale view) blends, over only what's listed right now: <strong>rarity ÷ price (60%)</strong> and the <strong>rarest single trait (40%)</strong>.</p>
+      <p id="careerlegend" hidden></p>
+      <p id="chiplegend">Trait chips show how many NFTs share that exact trait.</p>
+      <p>The <strong>rarity rank</strong> badge is coloured by tier: <span class="rk t5">Top 1%</span> <span class="rk t4">Top 5%</span> <span class="rk t3">Top 15%</span> <span class="rk t2">Top 40%</span> <span class="rk t1">Common</span>.</p>
+      <p>Pre-computed over all <span id="supply">—</span> NFTs; prices and listings are live from Ebisu's Bay (only CRO-priced listings are ranked for value). Buying and making offers happen on Ebisu's Bay with your own wallet. Not financial advice.</p>
+    </div>
+  </details>
+
+  <div id="status" class="sub" style="margin:.2rem 0 1rem">Loading rarity data and live listings…</div>
+  <div class="cards" id="cards"></div>
+</main>
+
+<script type="module">
+const RARITY_URL = './data/rarity.json';
+const API = 'https://api.ebisusbay.com/listings';
+const RPC = 'https://cronos-evm-rpc.publicnode.com';
+const CRO0 = '0x0000000000000000000000000000000000000000';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = (s) => document.querySelector(s);
+
+let RAR = null;                 // pre-baked rarity (with contract, ebisuSlug, imgBase, tiers, …)
+let LISTINGS = null;            // Map id -> { price, image, seller }
+let WALLET = null;              // { addr, ids: [] } or null
+let method = 'rc';             // rc | ro  (ro = OpenRarity, rc = Combined)
+let view = 'sale';            // sale | all | wallet
+let CHASE = 10, RARE = 35, SHOW = 50, CAREER = null;
+const EB = (id) => `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}/${id}`;
+const statusEl = $('#status'), cardsEl = $('#cards'), countEl = $('#count');
+
+const rankOf = (t) => t[method];
+const RI = (t) => 100 * (RAR.supply - rankOf(t) + 1) / RAR.supply;   // rarity index 0..100 (100 = rarest)
+function rankTier(rank) {
+  const p = rank / RAR.supply;
+  if (p <= 0.01) return { cls: 't5', label: 'Top 1%' };
+  if (p <= 0.05) return { cls: 't4', label: 'Top 5%' };
+  if (p <= 0.15) return { cls: 't3', label: 'Top 15%' };
+  if (p <= 0.40) return { cls: 't2', label: 'Top 40%' };
+  return { cls: 't1', label: 'Common' };
+}
+
+function sortDefs() {
+  const sale = [['final', 'best value'], ['value', 'rarity ÷ price'], ['scarcity', 'rarest trait'], ['price', 'price (low→high)'], ['rank', 'rarity rank']];
+  const list = [['rank', 'rarity rank'], ['scarcity', 'rarest trait'], ['id', 'token #']];
+  if (CAREER) {
+    sale.splice(3, 0, ['careerval', `${CAREER} rarity ÷ price`]);
+    list.splice(2, 0, ['career', `${CAREER} rarity`]);
+  }
+  return { sale, all: list, wallet: list };
+}
+function fillSorts() {
+  const cur = $('#sort').value;
+  const opts = sortDefs()[view];
+  $('#sort').innerHTML = opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  $('#sort').value = opts.some(([v]) => v === cur) ? cur : opts[0][0];
+}
+
+async function fetchListings() {
+  if (LISTINGS) return LISTINGS;
+  const m = new Map();
+  for (let page = 1; page <= 50; page++) {
+    const r = await fetch(`${API}?collection=${RAR.contract}&state=0&pageSize=100&page=${page}&sortBy=price&direction=asc`, { headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error(`Ebisu's API ${r.status}`);
+    const j = await r.json();
+    const list = j.listings || [];
+    for (const l of list) {
+      const id = String(l.nftId ?? l.nft?.nftId ?? '');
+      if (!id || m.has(id)) continue;
+      m.set(id, { price: parseFloat(l.price), cro: (l.currency || '').toLowerCase() === CRO0, image: l.nft?.image || l.nft?.original_image || '', seller: l.seller });
+    }
+    if (list.length < 100 || page >= (j.totalPages || 1)) break;
+  }
+  LISTINGS = m;
+  return m;
+}
+
+function pctRank(values) {
+  const sorted = [...values].sort((a, b) => b - a);
+  const idx = new Map();
+  sorted.forEach((v, i) => { if (!idx.has(v)) idx.set(v, i); });
+  const n = sorted.length;
+  return (v) => (n <= 1 ? 1 : (n - 1 - idx.get(v)) / (n - 1));
+}
+
+// best-value rows for the For-sale view (depends on method via RI)
+function saleRows() {
+  const supply = RAR.supply;
+  let skipped = 0;
+  const live = [];
+  for (const [id, l] of LISTINGS) {
+    const r = RAR.tokens[id];
+    if (!r) continue;
+    if (!l.cro) { skipped++; continue; }
+    if (!(l.price > 0)) continue;
+    live.push({ id, r, price: l.price, image: l.image, value: RI(r) / l.price, scarcity: supply / r.mc,
+                careerval: CAREER && r.cc ? (supply / r.cc) / l.price : 0 });
+  }
+  const pv = pctRank(live.map((x) => x.value)), ps = pctRank(live.map((x) => x.scarcity));
+  for (const x of live) x.final = 0.6 * pv(x.value) + 0.4 * ps(x.scarcity);
+  live._skipped = skipped;
+  return live;
+}
+
+function sortSale(rows, key) {
+  const by = {
+    final: (a, b) => b.final - a.final || b.r.nc - a.r.nc || b.r.nr - a.r.nr || b.value - a.value,
+    value: (a, b) => b.value - a.value,
+    scarcity: (a, b) => b.scarcity - a.scarcity || a.r.mc - b.r.mc,
+    careerval: (a, b) => b.careerval - a.careerval,
+    price: (a, b) => a.price - b.price,
+    rank: (a, b) => rankOf(a.r) - rankOf(b.r),
+  }[key] || ((a, b) => b.final - a.final);
+  return [...rows].sort(by);
+}
+
+// a plain list of {id,r} for all / wallet views
+function listRows(ids) {
+  return ids.map((id) => ({ id, r: RAR.tokens[id] })).filter((x) => x.r);
+}
+function sortList(rows, key) {
+  const by = {
+    rank: (a, b) => rankOf(a.r) - rankOf(b.r),
+    scarcity: (a, b) => a.r.mc - b.r.mc || rankOf(a.r) - rankOf(b.r),
+    career: (a, b) => (a.r.cc || 1e9) - (b.r.cc || 1e9) || rankOf(a.r) - rankOf(b.r),
+    id: (a, b) => (+a.id) - (+b.id),
+  }[key] || ((a, b) => rankOf(a.r) - rankOf(b.r));
+  return [...rows].sort(by);
+}
+
+function chipsFor(r) {
+  const out = (r.rt || []).map(([cat, val, n]) => {
+    const cls = n <= CHASE ? 'hot' : n <= RARE ? 'warm' : '';
+    const tag = n <= CHASE ? 'chase' : n <= RARE ? 'rare' : 'uncommon';
+    return `<span class="chip ${cls}" title="${esc(cat)} · ${tag}">${esc(val)} · ${n}</span>`;
+  });
+  if (CAREER && r.cv) out.unshift(`<span class="chip career" title="${esc(CAREER)} · held by ${r.cc}">${esc(r.cv)} · ${r.cc}</span>`);
+  return out.join('') || '<span class="chip">no rare traits</span>';
+}
+
+function card(x, i, opts = {}) {
+  const r = x.r, tier = rankTier(rankOf(r));
+  const listed = LISTINGS && LISTINGS.get(x.id);
+  const img = x.image || r.img || (RAR.imgBase + x.id + '.png');
+  const priceHtml = opts.showPrice
+    ? `<span class="price stat">${x.price.toLocaleString()} CRO</span>`
+    : (listed && listed.cro ? `<span class="price stat">${listed.price.toLocaleString()} CRO</span>` : '<span class="price none">—</span>');
+  const listedBadge = (!opts.showPrice && listed) ? `<span class="listed">LISTED</span>` : '';
+  const buy = (listed) ? `<a class="btn small" href="${EB(x.id)}" target="_blank" rel="noopener">Buy ↗</a>` : '';
+  const offer = `<a class="btn ghost small" href="${EB(x.id)}" target="_blank" rel="noopener">${listed ? 'Offer ↗' : 'View / offer ↗'}</a>`;
+  return `<div class="card">
+    <span class="pos">${opts.wallet ? '★' : '#' + (i + 1)}</span>${listedBadge}
+    <a class="thumb" href="${EB(x.id)}" target="_blank" rel="noopener" style="background-image:url('${esc(img)}')" aria-label="${esc(RAR.name)} #${esc(x.id)}" loading="lazy"></a>
+    <div class="body">
+      <div class="name"><span>#${esc(x.id)}</span>${priceHtml}</div>
+      <div class="meta stat">
+        <span class="rk ${tier.cls}" title="${RAR.methods[method]} · ${tier.label}">rank ${rankOf(r)}</span>
+        <span>of ${RAR.supply}</span>
+        ${opts.showPrice ? `<span>rarity/CRO ${x.value.toFixed(2)}</span>` : ''}
+        <span>rarest 1 of ${r.mc}</span>
+      </div>
+      <div class="chips">${chipsFor(r)}</div>
+      <div class="acts">${buy}${offer}</div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  if (!RAR) return;
+  const limit = +$('#limit').value, q = $('#q').value.trim().replace('#', '');
+  const sortKey = $('#sort').value;
+  let rows, opts = {};
+  if (view === 'sale') {
+    rows = sortSale(saleRows(), sortKey);
+    opts = { showPrice: true };
+    if (q) rows = rows.filter((x) => x.id.includes(q));
+    const shown = limit ? rows.slice(0, limit) : rows;
+    countEl.textContent = `${rows.length} listed for CRO${rows._skipped ? ` · ${rows._skipped} in other tokens` : ''} · showing ${shown.length}`;
+    paint(shown, opts);
+  } else if (view === 'wallet') {
+    rows = sortList(listRows(WALLET.ids), sortKey);
+    opts = { wallet: true };
+    if (q) rows = rows.filter((x) => x.id.includes(q));
+    const shown = limit ? rows.slice(0, limit) : rows;
+    const listedN = WALLET.ids.filter((id) => LISTINGS && LISTINGS.has(id)).length;
+    countEl.textContent = `${WALLET.ids.length} owned · ${listedN} listed · showing ${shown.length}`;
+    paint(shown, opts);
+  } else {
+    rows = sortList(listRows(Object.keys(RAR.tokens)), sortKey);
+    if (q) rows = rows.filter((x) => x.id.includes(q));
+    const shown = limit ? rows.slice(0, limit) : rows;
+    countEl.textContent = `${RAR.supply} total · showing ${shown.length}`;
+    paint(shown, opts);
+  }
+}
+function paint(shown, opts) {
+  cardsEl.innerHTML = shown.length ? shown.map((x, i) => card(x, i, opts)).join('') : '<p class="sub">Nothing matches.</p>';
+}
+
+// ---- wallet lookup (ERC721Enumerable) --------------------------------------
+async function rpcBatch(calls) {
+  const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(calls) });
+  if (!r.ok) throw new Error(`RPC ${r.status}`);
+  return r.json();
+}
+const hexId = (n) => n.toString(16).padStart(64, '0');
+async function loadWallet() {
+  const addr = $('#addr').value.trim().toLowerCase();
+  const ws = $('#wstatus');
+  if (!/^0x[0-9a-f]{40}$/.test(addr)) { ws.className = 'sub err'; ws.textContent = 'Enter a valid 0x… address.'; return; }
+  ws.className = 'sub'; ws.textContent = 'Reading holdings…';
+  try {
+    await fetchListings().catch(() => {});
+    const bal = await rpcBatch([{ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: RAR.contract, data: '0x70a08231' + '0'.repeat(24) + addr.slice(2) }, 'latest'] }]);
+    const count = parseInt(bal[0].result, 16) || 0;
+    if (!count) { WALLET = { addr, ids: [] }; ws.textContent = `No ${RAR.name} in this wallet.`; setView('wallet'); return; }
+    const ids = RAR.enumerable !== false ? await walletEnum(addr, count, ws) : await walletScan(addr, ws);
+    WALLET = { addr, ids };
+    ws.textContent = `${ids.length} ${RAR.name} owned.`;
+    $('#clearw').hidden = false;
+    setView('wallet');
+  } catch (e) {
+    ws.className = 'sub err'; ws.textContent = `Could not read wallet: ${e.message}`;
+  }
+}
+// ERC721Enumerable: tokenOfOwnerByIndex over the owner's balance
+async function walletEnum(addr, count, ws) {
+  const ids = [];
+  for (let i = 0; i < count; i += 50) {
+    const batch = [];
+    for (let j = i; j < Math.min(i + 50, count); j++) batch.push({ jsonrpc: '2.0', id: j, method: 'eth_call', params: [{ to: RAR.contract, data: '0x2f745c59' + '0'.repeat(24) + addr.slice(2) + hexId(j) }, 'latest'] });
+    const res = await rpcBatch(batch);
+    for (const x of res) if (x.result) ids.push(String(parseInt(x.result, 16)));
+    ws.textContent = `Reading holdings… ${ids.length}/${count}`;
+  }
+  return ids;
+}
+// non-enumerable: ownerOf() over the known minted ids (from the pre-bake), keep this wallet's
+async function walletScan(addr, ws) {
+  const all = Object.keys(RAR.tokens);
+  const owned = [];
+  for (let i = 0; i < all.length; i += 60) {
+    const slice = all.slice(i, i + 60);
+    const batch = slice.map((id, k) => ({ jsonrpc: '2.0', id: k, method: 'eth_call', params: [{ to: RAR.contract, data: '0x6352211e' + hexId(+id) }, 'latest'] }));
+    const res = await rpcBatch(batch);
+    const by = new Map(res.map((x) => [x.id, x]));
+    slice.forEach((id, k) => {
+      const x = by.get(k);
+      if (x && x.result && x.result.length >= 66 && '0x' + x.result.slice(26).toLowerCase() === addr) owned.push(id);
+    });
+    ws.textContent = `Scanning holdings… ${Math.min(i + 60, all.length)}/${all.length}`;
+  }
+  return owned;
+}
+function clearWallet() { WALLET = null; $('#addr').value = ''; $('#wstatus').textContent = ''; $('#clearw').hidden = true; if (view === 'wallet') setView('sale'); }
+
+// ---- view / method switching ----------------------------------------------
+function setView(v) {
+  view = v;
+  for (const b of $('#view').children) b.setAttribute('aria-pressed', b.dataset.v === v && v !== 'wallet');
+  fillSorts();
+  render();
+}
+function setMethod(m) {
+  method = m;
+  for (const b of $('#method').children) b.setAttribute('aria-pressed', b.dataset.m === m);
+  render();
+}
+
+function applyMeta() {
+  document.title = `${RAR.name} · rarity & best value`;
+  $('#h1').textContent = `${RAR.name} — rarity & best value`;
+  $('#wlabel').textContent = `Your wallet — see the rarity of the ${RAR.name} you own`;
+  $('#supply').textContent = RAR.supply;
+  if (RAR.avatar) {
+    $('#avimg').src = RAR.avatar;
+    $('#avlink').href = `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}`;
+    $('#avlink').hidden = false;
+  }
+  const t = RAR.tiers || {};
+  CHASE = t.chase ?? CHASE; RARE = t.rare ?? RARE; SHOW = t.show ?? SHOW;
+  CAREER = RAR.careerCol || null;
+  $('#chiplegend').innerHTML = `Trait chips, by how many NFTs share that exact trait: `
+    + `<span class="chip hot">chase · ≤${CHASE}</span> the 1/1s and specials (~${t.pctChase}%); `
+    + `<span class="chip warm">rare · ≤${RARE}</span> genuinely scarce (~${t.pctRare}%); `
+    + `<span class="chip">uncommon · ${RARE + 1}–${SHOW}</span> below-average — about ${Math.round(t.pctUncommon)}% of the collection holds a trait this common, so it isn't really rare.`;
+  if (CAREER) {
+    const cl = $('#careerlegend');
+    cl.hidden = false;
+    cl.innerHTML = `<strong>${esc(CAREER)}</strong> is scored as its own dimension (it matters for Pack staking): `
+      + `the green <span class="chip career">${esc(CAREER)}</span> chip shows how many NFTs share that ${esc(CAREER).toLowerCase()}, `
+      + `and the sort menu adds <em>${esc(CAREER)} rarity</em> and <em>${esc(CAREER)} rarity ÷ price</em>.`;
+  }
+}
+
+async function load() {
+  statusEl.style.display = ''; statusEl.className = 'sub';
+  statusEl.textContent = 'Loading rarity data and live listings…';
+  try {
+    if (!RAR) { RAR = await (await fetch(RARITY_URL)).json(); applyMeta(); }
+    fillSorts();
+    await fetchListings();
+    statusEl.style.display = 'none';
+    render();
+  } catch (e) {
+    statusEl.className = 'err';
+    statusEl.textContent = `Could not load listings: ${e.message}. Ebisu's Bay may be busy — try Refresh.`;
+  }
+}
+
+for (const b of $('#view').children) b.onclick = () => setView(b.dataset.v);
+for (const b of $('#method').children) b.onclick = () => setMethod(b.dataset.m);
+for (const id of ['#limit', '#sort']) $(id).addEventListener('change', render);
+$('#q').addEventListener('input', render);
+$('#refresh').addEventListener('click', () => { LISTINGS = null; load(); });
+$('#load').addEventListener('click', loadWallet);
+$('#addr').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadWallet(); });
+$('#clearw').addEventListener('click', clearWallet);
+load();
+</script>
+</body>
+</html>
