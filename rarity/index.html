@@ -39,8 +39,8 @@
   .toolbar input#q { min-width: 6rem; }
   .toolbar .btn { margin-bottom: 1px; }
   /* segmented toggles */
-  .seg { display: inline-flex; border: 1px solid var(--line, #2a2d36); border-radius: 10px; overflow: hidden; }
-  .seg button { background: transparent; color: var(--muted, #9aa); border: 0; padding: .35rem .7rem; font: inherit; cursor: pointer; min-height: 37px; }
+  .seg { display: inline-flex; border: 1px solid var(--line, #2a2d36); border-radius: 10px; overflow: hidden; height: 38px; }
+  .seg button { background: transparent; color: var(--muted, #9aa); border: 0; padding: 0 .7rem; font: inherit; cursor: pointer; min-height: 0; }
   .seg button[aria-pressed="true"] { background: var(--yellow, #ffd23f); color: #15161b; font-weight: 700; }
   .wallet { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: flex-end; margin: .2rem 0 1rem; padding: .7rem .8rem; border: 1px dashed var(--line, #2a2d36); border-radius: 12px; }
   .wallet .grow { flex: 1 1 22rem; }
@@ -75,6 +75,8 @@
   select, input[type=search], input[type=text], input[type=number] { background: var(--panel, #1b1d24); color: inherit; border: 1px solid var(--line, #2a2d36); border-radius: 10px; padding: .4rem .6rem; font: inherit; }
   #pricefield input[type=number] { min-width: 0; }
   #floorbtn { white-space: nowrap; }
+  /* one uniform control height across the whole toolbar */
+  .toolbar select, .toolbar input[type=search], .toolbar input[type=number], .toolbar .btn.small { height: 38px; min-height: 38px; }
 </style>
 </head>
 <body>
@@ -114,6 +116,7 @@
   </div>
 
   <div class="toolbar" style="margin-top:.1rem">
+    <span class="sub stat" id="count" style="align-self:flex-end;margin-bottom:.5rem"></span>
     <label class="field"><span>Show</span>
       <select id="limit">
         <option value="35" selected>top 35</option>
@@ -126,8 +129,6 @@
     <label class="field"><span>Token</span>
       <input type="search" id="q" placeholder="e.g. 2744">
     </label>
-    <span class="sub stat" id="count" style="align-self:center;margin-left:.3rem"></span>
-    <span class="grow"></span>
     <button type="button" class="btn ghost small" id="refresh">Refresh</button>
   </div>
 
