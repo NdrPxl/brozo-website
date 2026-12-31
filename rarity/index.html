@@ -47,9 +47,10 @@
   .wallet input { width: 100%; min-width: 0; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .9rem; }
   .card { background: var(--panel, #1b1d24); border: 1px solid var(--line, #2a2d36); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
-  .card .thumb { aspect-ratio: 1/1; background: #0d0e12 center/cover no-repeat; display: block; }
+  .card .thumb { aspect-ratio: 1/1; background: #0d0e12 center/cover no-repeat; display: block; position: relative; }
   .card .pos { position: absolute; top: .5rem; left: .5rem; background: var(--yellow, #ffd23f); color: #15161b; font-weight: 700; font-size: .8rem; border-radius: 999px; padding: .12rem .55rem; }
   .card .listed { position: absolute; top: .5rem; right: .5rem; background: rgba(21,22,27,.85); color: var(--yellow,#ffd23f); font-weight: 700; font-size: .72rem; border-radius: 999px; padding: .12rem .5rem; }
+  .card .thumb .careertag { position: absolute; bottom: .5rem; right: .5rem; background: rgba(21,22,27,.85); color: #8be0ad; border: 1px solid #5fd08a; font-weight: 700; font-size: .72rem; border-radius: 999px; padding: .12rem .5rem; }
   .card .body { padding: .6rem .7rem .75rem; display: flex; flex-direction: column; gap: .4rem; }
   .card .name { font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
   .card .price { white-space: nowrap; color: var(--yellow, #ffd23f); font-weight: 700; }
@@ -110,7 +111,7 @@
       <span class="row" style="gap:.35rem;flex-wrap:nowrap">
         <input type="number" id="pmin" placeholder="min" min="0" inputmode="decimal" style="width:5rem">
         <input type="number" id="pmax" placeholder="max" min="0" inputmode="decimal" style="width:5rem">
-        <button type="button" class="btn ghost small" id="floorbtn" title="Set max to floor + 10%">Floor +10%</button>
+        <button type="button" class="btn ghost small" id="floorbtn" title="Set max to floor + 20%">Floor +20%</button>
       </span>
     </label>
   </div>
@@ -146,7 +147,7 @@
     <div class="legend" style="margin-top:.6rem">
       <p><strong>Rarity method</strong> — <em>OpenRarity</em> is the industry-standard score: it sums each trait's information content (−log₂ of how common the trait is) and counts a <em>missing</em> trait as its own value. <em>Combined</em> (default) blends OpenRarity (overall rarity, 70%) with the <em>single rarest-trait</em> signal (30%), so an NFT with one standout chase trait ranks up even when its other traits are ordinary.</p>
       <p><strong>Best value</strong> (For sale view) blends, over only what's listed right now: <strong>rarity ÷ price (60%)</strong> and the <strong>rarest single trait (40%)</strong>.</p>
-      <p><strong>Price (CRO)</strong> filters the For-sale view to a min/max range. <strong>Floor +10%</strong> sets the max to just above the live floor — then sort by <em>rarity rank</em> to see the rarest tokens you can grab near floor.</p>
+      <p><strong>Price (CRO)</strong> filters the For-sale view to a min/max range. <strong>Floor +20%</strong> sets the max to 20% above the live floor — then sort by <em>rarity rank</em> to see the rarest tokens you can grab near floor.</p>
       <p id="careerlegend" hidden></p>
       <p id="chiplegend">Trait chips show how many NFTs share that exact trait.</p>
       <p>The <strong>rarity rank</strong> badge is coloured by tier: <span class="rk t5">Top 1%</span> <span class="rk t4">Top 5%</span> <span class="rk t3">Top 15%</span> <span class="rk t2">Top 40%</span> <span class="rk t1">Common</span>.</p>
@@ -280,7 +281,6 @@ function chipsFor(r) {
     const tag = n <= CHASE ? 'chase' : n <= RARE ? 'rare' : 'uncommon';
     return `<span class="chip ${cls}" title="${esc(cat)} · ${tag}">${esc(val)} · ${n}</span>`;
   });
-  if (CAREER && r.cv) out.unshift(`<span class="chip career" title="${esc(CAREER)} · held by ${r.cc}">${esc(r.cv)} · ${r.cc}</span>`);
   return out.join('') || '<span class="chip">no rare traits</span>';
 }
 
@@ -288,6 +288,7 @@ function card(x, i, opts = {}) {
   const r = x.r, tier = rankTier(rankOf(r));
   const listed = LISTINGS && LISTINGS.get(x.id);
   const img = x.image || r.img || (RAR.imgBase + x.id + '.png');
+  const careerTag = (CAREER && r.cv) ? `<span class="careertag" title="${esc(CAREER)} · held by ${r.cc}">${esc(r.cv)} · ${r.cc}</span>` : '';
   const priceHtml = opts.showPrice
     ? `<span class="price stat">${x.price.toLocaleString()} CRO</span>`
     : (listed && listed.cro ? `<span class="price stat">${listed.price.toLocaleString()} CRO</span>` : '<span class="price none">—</span>');
@@ -296,14 +297,13 @@ function card(x, i, opts = {}) {
   const offer = `<a class="btn ghost small" href="${EB(x.id)}" target="_blank" rel="noopener">${listed ? 'Offer ↗' : 'View / offer ↗'}</a>`;
   return `<div class="card">
     <span class="pos">${opts.wallet ? '★' : '#' + (i + 1)}</span>${listedBadge}
-    <a class="thumb" href="${EB(x.id)}" target="_blank" rel="noopener" style="background-image:url('${esc(img)}')" aria-label="${esc(RAR.name)} #${esc(x.id)}" loading="lazy"></a>
+    <a class="thumb" href="${EB(x.id)}" target="_blank" rel="noopener" style="background-image:url('${esc(img)}')" aria-label="${esc(RAR.name)} #${esc(x.id)}" loading="lazy">${careerTag}</a>
     <div class="body">
       <div class="name"><span>#${esc(x.id)}</span>${priceHtml}</div>
       <div class="meta stat">
         <span class="rk ${tier.cls}" title="${RAR.methods[method]} · ${tier.label}">rank ${rankOf(r)}</span>
         <span>of ${RAR.supply}</span>
         ${opts.showPrice ? `<span>rarity/CRO ${x.value.toFixed(2)}</span>` : ''}
-        <span>rarest 1 of ${r.mc}</span>
       </div>
       <div class="chips">${chipsFor(r)}</div>
       <div class="acts">${buy}${offer}</div>
@@ -441,7 +441,7 @@ function applyMeta() {
     const cl = $('#careerlegend');
     cl.hidden = false;
     cl.innerHTML = `<strong>${esc(CAREER)}</strong> is scored as its own dimension (it matters for Pack staking): `
-      + `the green <span class="chip career">${esc(CAREER)}</span> chip shows how many NFTs share that ${esc(CAREER).toLowerCase()}, `
+      + `the green <span class="chip career">${esc(CAREER)}</span> tag in each card's bottom-right corner shows how many NFTs share that ${esc(CAREER).toLowerCase()}, `
       + `and the sort menu adds <em>${esc(CAREER)} rarity</em> and <em>${esc(CAREER)} rarity ÷ price</em>.`;
   }
 }
@@ -470,7 +470,7 @@ $('#floorbtn').addEventListener('click', () => {
   const base = saleRows();
   if (!base.length) return;
   const floor = Math.min(...base.map((x) => x.price));
-  $('#pmax').value = Math.ceil(floor * 1.1);
+  $('#pmax').value = Math.ceil(floor * 1.2);
   $('#pmin').value = '';
   render();
 });
