@@ -18,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-chrome.css">
 
     <style>
         :root {
@@ -676,7 +677,7 @@
             transform: translateY(0);
         }
     </style>
-    <script src="account.js" defer></script>
+    <script src="/js/site-chrome.js" defer></script>
 </head>
 <body>
     <!-- Background grain -->
@@ -687,33 +688,7 @@
     <div class="bracket tr"></div>
 
     <!-- Navigation -->
-    <nav class="nav">
-        <div class="container nav-container">
-            <a href="#" class="logo" aria-label="Brozo">
-                <img src="images/logo_blue_small.png" alt="Brozo">
-            </a>
-
-            <div class="nav-links">
-                <a href="#collection" class="nav-link">Collection</a>
-                <a href="#utility" class="nav-link">Utility</a>
-                <a href="#games" class="nav-link">Games</a>
-                <a href="ordinals.html" class="nav-link">Ordinals</a>
-            </div>
-
-            <div class="social-links">
-                <a href="https://discord.gg/KF4pNxpwRv" class="social-icon" target="_blank" aria-label="Discord">
-                    <i class="fab fa-discord"></i>
-                </a>
-                <a href="https://x.com/BrozoCro" class="social-icon" target="_blank" aria-label="Twitter">
-                    <i class="fab fa-twitter"></i>
-                </a>
-                <a href="https://t.me/brozocro" class="social-icon" target="_blank" aria-label="Telegram">
-                    <i class="fab fa-telegram"></i>
-                </a>
-                <div data-account></div>
-            </div>
-        </div>
-    </nav>
+    <div id="site-header"></div>
 
     <!-- HERO -->
     <section class="hero">
@@ -793,6 +768,7 @@
             <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 50px;">
                 <a href="https://app.ebisusbay.com/collection/cronos/brozo" class="cta-legacy" target="_blank">View on Ebisu's Bay</a>
                 <a href="ordinals.html" class="cta-legacy">View Ordinals</a>
+                <a href="/rarity/" class="cta-legacy">Rarity &amp; Best Value</a>
             </div>
         </div>
     </section>
@@ -939,37 +915,10 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-logo">BROZO</div>
-
-            <div class="footer-social">
-                <a href="https://discord.gg/KF4pNxpwRv" class="social-icon" target="_blank" aria-label="Discord">
-                    <i class="fab fa-discord"></i>
-                </a>
-                <a href="https://x.com/BrozoCro" class="social-icon" target="_blank" aria-label="Twitter">
-                    <i class="fab fa-twitter"></i>
-                </a>
-                <a href="https://t.me/brozocro" class="social-icon" target="_blank" aria-label="Telegram">
-                    <i class="fab fa-telegram"></i>
-                </a>
-            </div>
-
-            <p class="footer-tag">STAY FOCUSED. STAY BROZO.</p>
-            <p class="footer-text">© 2026 Brozo. Built Different.</p>
-        </div>
-    </footer>
+    <div id="site-footer"></div>
 
     <script>
-        // Scroll-driven nav background
-        window.addEventListener('scroll', function() {
-            const nav = document.querySelector('.nav');
-            if (window.scrollY > 50) {
-                nav.classList.add('nav-scrolled');
-            } else {
-                nav.classList.remove('nav-scrolled');
-            }
-        });
+        // (nav scroll-blur is handled by /js/site-chrome.js)
 
         // Smooth scrolling for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {

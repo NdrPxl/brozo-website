@@ -1,0 +1,50 @@
+/* Shared Brozo site chrome: header + footer, identical on every brozo.co page.
+   Add to a page:  <link rel="stylesheet" href="/css/site-chrome.css">
+                   <div id="site-header"></div>  ... <div id="site-footer"></div>
+                   <script src="/js/site-chrome.js" defer></script>
+   site-chrome.js injects the markup and loads account.js (the Sign in button).
+   All classes are sc- namespaced so they never collide with a page's own styles. */
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+:root {
+  --brozo-black: #0A0A0A;
+  --brozo-neon: #00EFFF;
+  --brozo-bone: #F4F4F4;
+  --brozo-white: #F4F4F4;
+  --sc-display: 'Bebas Neue', sans-serif;
+  --sc-mono: 'JetBrains Mono', monospace;
+  --sc-body: 'Montserrat', sans-serif;
+}
+
+/* header */
+.sc-nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 100; display: flex;
+  justify-content: space-between; align-items: center; padding: 24px 0;
+  font-family: var(--sc-body); transition: background-color .3s ease, backdrop-filter .3s ease; }
+.sc-nav.nav-scrolled { background-color: rgba(10, 10, 10, .85); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(0, 239, 255, .12); }
+.sc-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; width: 100%;
+  display: flex; justify-content: space-between; align-items: center; }
+.sc-logo { display: inline-flex; align-items: center; text-decoration: none; line-height: 0; }
+.sc-logo img { height: 48px; width: auto; display: block;
+  filter: drop-shadow(0 0 8px rgba(0, 239, 255, .35)); transition: filter .25s ease, transform .25s ease; }
+.sc-logo:hover img { filter: drop-shadow(0 0 14px rgba(0, 239, 255, .7)); transform: scale(1.04); }
+.sc-links { display: flex; gap: 32px; }
+.sc-link { color: var(--brozo-bone); text-decoration: none; font-weight: 500; font-size: 14px;
+  letter-spacing: 1.5px; text-transform: uppercase; transition: color .25s ease; font-family: var(--sc-body); }
+.sc-link:hover, .sc-link.active { color: var(--brozo-neon); }
+.sc-social { display: flex; align-items: center; gap: 18px; }
+.sc-icon { color: var(--brozo-bone); font-size: 20px; text-decoration: none;
+  transition: color .25s ease, transform .25s ease; }
+.sc-icon:hover { color: var(--brozo-neon); transform: translateY(-2px); }
+
+/* footer */
+.sc-footer { background-color: var(--brozo-black); color: var(--brozo-white); padding: 50px 0;
+  text-align: center; font-family: var(--sc-body); }
+.sc-footer .sc-container { display: block; }
+.sc-flogo { font-family: var(--sc-display); font-size: 28px; letter-spacing: 3px; margin-bottom: 20px; }
+.sc-fsocial { display: flex; justify-content: center; gap: 22px; margin-bottom: 24px; }
+.sc-fsocial .sc-icon { color: var(--brozo-white); }
+.sc-ftag { font-family: var(--sc-mono); font-size: 12px; letter-spacing: 2px; margin: 0 0 12px; opacity: .9; }
+.sc-ftext { font-size: 13px; margin: 0; opacity: .7; }
+
+@media (max-width: 760px) { .sc-links { display: none; } }

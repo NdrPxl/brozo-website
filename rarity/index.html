@@ -10,7 +10,10 @@
 <link rel="apple-touch-icon" href="./icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link rel="stylesheet" href="/css/site-chrome.css">
 <style>
+  body { padding-top: 92px; }   /* clear the fixed shared header */
   /* base (self-contained, from the Thane sise.css subset this page uses) */
   :root { --bg: #15161b; --panel: #22242d; --paper: #f6efe0; --muted: #b9b09f; --yellow: #ffc93c; --ink: #14110f; --blue: #2a5cf0; --line: rgba(246,239,224,.14); --display: 'Bowlby One', Impact, sans-serif; --body: 'IBM Plex Sans', system-ui, sans-serif; }
   * { box-sizing: border-box; }
@@ -73,6 +76,7 @@
 </style>
 </head>
 <body>
+<div id="site-header"></div>
 <main class="wrap stack" style="padding:1.5rem 0 4rem">
   <div class="row" style="align-items:center;gap:.7rem">
     <a id="avlink" href="#" target="_blank" rel="noopener" hidden><img id="avimg" src="" alt="" width="44" height="44" style="border-radius:10px;display:block"></a>
@@ -446,5 +450,7 @@ $('#addr').addEventListener('keydown', (e) => { if (e.key === 'Enter') loadWalle
 $('#clearw').addEventListener('click', clearWallet);
 load();
 </script>
+<div id="site-footer"></div>
+<script src="/js/site-chrome.js" defer></script>
 </body>
 </html>

@@ -16,6 +16,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/site-chrome.css">
 
     <style>
         :root {
@@ -37,7 +38,7 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-body); }
         html { scroll-behavior: smooth; }
-        body { background: var(--brozo-black); color: var(--brozo-bone); overflow-x: hidden; }
+        body { background: var(--brozo-black); color: var(--brozo-bone); overflow-x: hidden; padding-top: 72px; }
         body.modal-open { overflow: hidden; }
 
         .grain {
@@ -66,7 +67,7 @@
         .social-icon:hover { color: var(--brozo-neon); }
 
         /* ============== HEADER ============== */
-        .header { padding: 56px 0 28px; }
+        .header { padding: 24px 0 28px; }
         .eyebrow {
             font-family: var(--font-mono); font-size: 12px; letter-spacing: 3px; color: var(--brozo-neon); margin-bottom: 12px;
         }
@@ -194,26 +195,12 @@
             .modal-info { padding: 20px 16px 28px; }
         }
     </style>
-    <script src="account.js" defer></script>
+    <script src="/js/site-chrome.js" defer></script>
 </head>
 <body>
     <div class="grain"></div>
 
-    <nav class="nav">
-        <div class="container nav-container">
-            <a href="index.html" class="logo" aria-label="Brozo home"><img src="images/logo_blue_small.png" alt="Brozo"></a>
-            <div class="nav-links">
-                <a href="index.html" class="nav-link">Home</a>
-                <a href="ordinals.html" class="nav-link active">Ordinals</a>
-            </div>
-            <div class="social-links">
-                <a href="https://discord.gg/KF4pNxpwRv" class="social-icon" target="_blank" aria-label="Discord"><i class="fab fa-discord"></i></a>
-                <a href="https://x.com/BrozoCro" class="social-icon" target="_blank" aria-label="X"><i class="fab fa-twitter"></i></a>
-                <a href="https://t.me/brozocro" class="social-icon" target="_blank" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
-                <div data-account></div>
-            </div>
-        </div>
-    </nav>
+    <div id="site-header"></div>
 
     <header class="header">
         <div class="container">
@@ -257,12 +244,7 @@
         <div class="grid" id="grid"></div>
     </main>
 
-    <footer>
-        <div class="container">
-            Full-resolution art and metadata are pinned on IPFS. Rarity uses the OpenRarity method.
-            <br><a href="index.html">brozo.co</a>
-        </div>
-    </footer>
+    <div id="site-footer"></div>
 
     <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-name">
         <div class="modal-box">
