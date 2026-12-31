@@ -40,7 +40,7 @@
   .toolbar .btn { margin-bottom: 1px; }
   /* segmented toggles */
   .seg { display: inline-flex; border: 1px solid var(--line, #2a2d36); border-radius: 10px; overflow: hidden; }
-  .seg button { background: transparent; color: var(--muted, #9aa); border: 0; padding: .5rem .8rem; font: inherit; cursor: pointer; min-height: 44px; }
+  .seg button { background: transparent; color: var(--muted, #9aa); border: 0; padding: .35rem .7rem; font: inherit; cursor: pointer; min-height: 37px; }
   .seg button[aria-pressed="true"] { background: var(--yellow, #ffd23f); color: #15161b; font-weight: 700; }
   .wallet { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: flex-end; margin: .2rem 0 1rem; padding: .7rem .8rem; border: 1px dashed var(--line, #2a2d36); border-radius: 12px; }
   .wallet .grow { flex: 1 1 22rem; }
@@ -101,6 +101,19 @@
         <button type="button" data-m="ro" aria-pressed="false">OpenRarity</button>
       </span>
     </label>
+    <label class="field"><span>Sort</span>
+      <select id="sort"></select>
+    </label>
+    <label class="field" id="pricefield"><span>Price (CRO)</span>
+      <span class="row" style="gap:.35rem;flex-wrap:nowrap">
+        <input type="number" id="pmin" placeholder="min" min="0" inputmode="decimal" style="width:5rem">
+        <input type="number" id="pmax" placeholder="max" min="0" inputmode="decimal" style="width:5rem">
+        <button type="button" class="btn ghost small" id="floorbtn" title="Set max to floor + 10%">Floor +10%</button>
+      </span>
+    </label>
+  </div>
+
+  <div class="toolbar" style="margin-top:.1rem">
     <label class="field"><span>Show</span>
       <select id="limit">
         <option value="35" selected>top 35</option>
@@ -110,23 +123,11 @@
         <option value="0">all</option>
       </select>
     </label>
-    <label class="field"><span>Sort</span>
-      <select id="sort"></select>
-    </label>
     <label class="field"><span>Token</span>
       <input type="search" id="q" placeholder="e.g. 2744">
     </label>
-  </div>
-
-  <div class="toolbar" style="margin-top:.1rem">
-    <label class="field" id="pricefield"><span>Price (CRO)</span>
-      <span class="row" style="gap:.35rem;flex-wrap:nowrap">
-        <input type="number" id="pmin" placeholder="min" min="0" inputmode="decimal" style="width:5rem">
-        <input type="number" id="pmax" placeholder="max" min="0" inputmode="decimal" style="width:5rem">
-        <button type="button" class="btn ghost small" id="floorbtn" title="Set max to floor + 10%">Floor +10%</button>
-      </span>
-    </label>
-    <span class="sub stat" id="count" style="align-self:center;margin-left:1.5rem"></span>
+    <span class="sub stat" id="count" style="align-self:center;margin-left:.3rem"></span>
+    <span class="grow"></span>
     <button type="button" class="btn ghost small" id="refresh">Refresh</button>
   </div>
 
