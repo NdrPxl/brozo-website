@@ -123,8 +123,8 @@
     // ---- config: test mode. Switch with ?network=mainnet once the mainnet manager exists.
     const q = new URLSearchParams(location.search);
     const NETWORKS = {
-        testnet: { chainId: '0x152', name: 'Cronos Testnet', rpc: 'https://evm-t3.cronos.org', explorer: 'https://explorer.cronos.org/testnet', symbol: 'TCRO', api: 'https://api.brozo.co/exchange' },
-        mainnet: { chainId: '0x19',  name: 'Cronos',         rpc: 'https://evm.cronos.org',    explorer: 'https://explorer.cronos.org',         symbol: 'CRO',  api: 'https://api.brozo.co/exchange' },
+        testnet: { chainId: '0x152', name: 'Cronos Testnet', rpc: 'https://evm-t3.cronos.org', explorer: 'https://cronos-testnet.blockscout.com', symbol: 'TCRO', api: 'https://api.brozo.co/exchange' },
+        mainnet: { chainId: '0x19',  name: 'Cronos',         rpc: 'https://evm.cronos.org',    explorer: 'https://blockscout.cronos.com',         symbol: 'CRO',  api: 'https://api.brozo.co/exchange' },
     };
     const netName = NETWORKS[q.get('network')] ? q.get('network') : 'testnet';
     const NET = NETWORKS[netName];
