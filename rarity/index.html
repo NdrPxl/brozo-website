@@ -163,7 +163,8 @@
 <script type="module">
 const RARITY_URL = './data/rarity.json';
 const API = 'https://api.ebisusbay.com/listings';
-const RPC = 'https://cronos-evm-rpc.publicnode.com';
+const RPCS = ['https://evm.cronos.org', 'https://cronos-evm-rpc.publicnode.com', 'https://cronos.drpc.org', 'https://1rpc.io/cro'];
+const MULTICALL = '0xcA11bde05977b3631167028862bE2a173976CA11';
 const CRO0 = '0x0000000000000000000000000000000000000000';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = (s) => document.querySelector(s);
@@ -351,10 +352,38 @@ function paint(shown, opts) {
 }
 
 // ---- wallet lookup (ERC721Enumerable) --------------------------------------
-async function rpcBatch(calls) {
-  const r = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(calls) });
-  if (!r.ok) throw new Error(`RPC ${r.status}`);
-  return r.json();
+// Reads go through Multicall3 (many reads in one request) and move to the next server when one is busy (429) or down.
+async function rpcCall(to, data) {
+  let err;
+  for (let n = 0; n < RPCS.length * 2; n++) {
+    if (n === RPCS.length) await new Promise((ok) => setTimeout(ok, 1500));
+    try {
+      const r = await fetch(RPCS[n % RPCS.length], { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(12000),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to, data }, 'latest'] }) });
+      if (!r.ok) throw new Error(`RPC ${r.status}`);
+      const j = await r.json();
+      if (!j.result || j.result === '0x') throw new Error(j.error?.message || 'empty answer');
+      return j.result;
+    } catch (e) { err = e; }
+  }
+  throw new Error(`the Cronos servers are busy, try again in a minute (${err.message})`);
+}
+// aggregate3 on the collection contract: one 32-byte word per call, null where the call failed (e.g. a burned token)
+async function multicall(datas) {
+  const w = (n) => n.toString(16).padStart(64, '0');
+  const tuples = datas.map((d) => {
+    const hex = d.slice(2);
+    return RAR.contract.slice(2).toLowerCase().padStart(64, '0') + w(1) + w(96) + w(hex.length / 2) + hex.padEnd(Math.ceil(hex.length / 64) * 64, '0');
+  });
+  let off = datas.length * 32, heads = '';
+  for (const t of tuples) { heads += w(off); off += t.length / 2; }
+  const res = (await rpcCall(MULTICALL, '0x82ad56cb' + w(32) + w(datas.length) + heads + tuples.join(''))).slice(2);
+  const at = (b) => parseInt(res.slice(b * 2, b * 2 + 64), 16);
+  if (at(32) !== datas.length) throw new Error('unexpected answer from the Cronos server');
+  return datas.map((_, i) => {
+    const t = 64 + at(64 + i * 32);
+    return at(t) && at(t + 64) >= 32 ? '0x' + res.slice((t + 96) * 2, (t + 128) * 2) : null;
+  });
 }
 const hexId = (n) => n.toString(16).padStart(64, '0');
 async function loadWallet() {
@@ -364,8 +393,8 @@ async function loadWallet() {
   ws.className = 'sub'; ws.textContent = 'Reading holdings…';
   try {
     await fetchListings().catch(() => {});
-    const bal = await rpcBatch([{ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: RAR.contract, data: '0x70a08231' + '0'.repeat(24) + addr.slice(2) }, 'latest'] }]);
-    const count = parseInt(bal[0].result, 16) || 0;
+    const bal = await rpcCall(RAR.contract, '0x70a08231' + '0'.repeat(24) + addr.slice(2));
+    const count = parseInt(bal, 16) || 0;
     if (!count) { WALLET = { addr, ids: [] }; ws.textContent = `No ${RAR.name} in this wallet.`; setView('wallet'); return; }
     const ids = RAR.enumerable !== false ? await walletEnum(addr, count, ws) : await walletScan(addr, ws);
     WALLET = { addr, ids };
@@ -379,11 +408,10 @@ async function loadWallet() {
 // ERC721Enumerable: tokenOfOwnerByIndex over the owner's balance
 async function walletEnum(addr, count, ws) {
   const ids = [];
-  for (let i = 0; i < count; i += 50) {
-    const batch = [];
-    for (let j = i; j < Math.min(i + 50, count); j++) batch.push({ jsonrpc: '2.0', id: j, method: 'eth_call', params: [{ to: RAR.contract, data: '0x2f745c59' + '0'.repeat(24) + addr.slice(2) + hexId(j) }, 'latest'] });
-    const res = await rpcBatch(batch);
-    for (const x of res) if (x.result) ids.push(String(parseInt(x.result, 16)));
+  for (let i = 0; i < count; i += 100) {
+    const idx = Array.from({ length: Math.min(100, count - i) }, (_, k) => i + k);
+    const res = await multicall(idx.map((j) => '0x2f745c59' + '0'.repeat(24) + addr.slice(2) + hexId(j)));
+    for (const x of res) if (x) ids.push(String(parseInt(x, 16)));
     ws.textContent = `Reading holdings… ${ids.length}/${count}`;
   }
   return ids;
@@ -392,16 +420,11 @@ async function walletEnum(addr, count, ws) {
 async function walletScan(addr, ws) {
   const all = Object.keys(RAR.tokens);
   const owned = [];
-  for (let i = 0; i < all.length; i += 60) {
-    const slice = all.slice(i, i + 60);
-    const batch = slice.map((id, k) => ({ jsonrpc: '2.0', id: k, method: 'eth_call', params: [{ to: RAR.contract, data: '0x6352211e' + hexId(+id) }, 'latest'] }));
-    const res = await rpcBatch(batch);
-    const by = new Map(res.map((x) => [x.id, x]));
-    slice.forEach((id, k) => {
-      const x = by.get(k);
-      if (x && x.result && x.result.length >= 66 && '0x' + x.result.slice(26).toLowerCase() === addr) owned.push(id);
-    });
-    ws.textContent = `Scanning holdings… ${Math.min(i + 60, all.length)}/${all.length}`;
+  for (let i = 0; i < all.length; i += 400) {
+    const slice = all.slice(i, i + 400);
+    const res = await multicall(slice.map((id) => '0x6352211e' + hexId(+id)));
+    slice.forEach((id, k) => { if (res[k] && '0x' + res[k].slice(26).toLowerCase() === addr) owned.push(id); });
+    ws.textContent = `Scanning holdings… ${Math.min(i + 400, all.length)}/${all.length}`;
   }
   return owned;
 }
