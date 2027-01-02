@@ -167,10 +167,12 @@
 // supported collections — Brozo is the default; the dropdown swaps the pre-baked data + re-renders
 const COLLECTIONS = [
   ['brozo', 'Brozo'],
-  ['btfdcro', 'BTFDCro'],
   ['sise', 'SISE'],
+  ['castles', 'Knight Castles'],
   ['wolfies', 'Wolfies'],
   ['cr00tsx', 'Cr00ts-X'],
+  ['robin', 'Robin NFT'],
+  ['btfdcro', 'BTFDCro'],
 ];
 let collSlug = 'brozo';
 const dataUrl = (slug) => `./data/${slug}/rarity.json`;
@@ -475,12 +477,14 @@ function applyMeta() {
     + `<span class="chip hot">chase · ≤${CHASE}</span> the 1/1s and specials (~${t.pctChase}%); `
     + `<span class="chip warm">rare · ≤${RARE}</span> genuinely scarce (~${t.pctRare}%); `
     + `<span class="chip">uncommon · ${RARE + 1}–${SHOW}</span> below-average — about ${Math.round(t.pctUncommon)}% of the collection holds a trait this common, so it isn't really rare.`;
+  const cl = $('#careerlegend');
   if (CAREER) {
-    const cl = $('#careerlegend');
     cl.hidden = false;
     cl.innerHTML = `<strong>${esc(CAREER)}</strong> is scored as its own dimension (it matters for Pack staking): `
       + `the green <span class="chip career">${esc(CAREER)}</span> tag in each card's bottom-right corner shows how many NFTs share that ${esc(CAREER).toLowerCase()}, `
       + `and the sort menu adds <em>${esc(CAREER)} rarity</em> and <em>${esc(CAREER)} rarity ÷ price</em>.`;
+  } else {
+    cl.hidden = true; cl.innerHTML = '';   // career dimension is Brozo-only; clear it on other collections
   }
 }
 
