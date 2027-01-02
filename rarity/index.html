@@ -87,7 +87,7 @@
     <a id="avlink" href="#" target="_blank" rel="noopener" hidden><img id="avimg" src="" alt="" width="44" height="44" style="border-radius:10px;display:block"></a>
     <div>
       <h1 id="h1" style="margin:0">rarity &amp; best value</h1>
-      <p class="sub" style="margin:.1rem 0 0">Live from Ebisu's Bay. Rank what's for sale by best value, browse the whole collection, or check a wallet.</p>
+      <p class="sub" id="subline" style="margin:.1rem 0 0">Live from Ebisu's Bay. Rank what's for sale by best value, browse the whole collection, or check a wallet.</p>
     </div>
   </div>
 
@@ -95,11 +95,8 @@
     <label class="field"><span>Collection</span>
       <select id="coll"></select>
     </label>
-    <label class="field"><span>Market</span>
-      <span class="seg" id="view" role="tablist">
-        <button type="button" data-v="sale" aria-pressed="true">For sale</button>
-        <button type="button" data-v="all" aria-pressed="false">Whole collection</button>
-      </span>
+    <label class="field"><span>Marketplace</span>
+      <select id="market" disabled title="Listings source — set automatically per collection; more sources coming"></select>
     </label>
     <label class="field"><span>Show</span>
       <select id="limit">
@@ -110,7 +107,7 @@
         <option value="0">all</option>
       </select>
     </label>
-    <label class="field"><span>Token</span>
+    <label class="field" id="tokenfield" hidden><span>Token</span>
       <input type="search" id="q" placeholder="e.g. 2744">
     </label>
     <span class="sub stat" id="count" style="align-self:flex-end;margin-bottom:.5rem"></span>
@@ -118,6 +115,12 @@
   </div>
 
   <div class="toolbar" style="margin-top:.1rem">
+    <label class="field"><span>Market</span>
+      <span class="seg" id="view" role="tablist">
+        <button type="button" data-v="sale" aria-pressed="true">For sale</button>
+        <button type="button" data-v="all" aria-pressed="false">Whole collection</button>
+      </span>
+    </label>
     <label class="field"><span>Rarity method</span>
       <span class="seg" id="method">
         <button type="button" data-m="rc" aria-pressed="true">Combined</button>
@@ -127,7 +130,7 @@
     <label class="field"><span>Sort</span>
       <select id="sort"></select>
     </label>
-    <label class="field" id="pricefield"><span>Price (CRO)</span>
+    <label class="field" id="pricefield"><span id="pricelabel">Price (CRO)</span>
       <span class="row" style="gap:.35rem;flex-wrap:nowrap">
         <input type="number" id="pmin" placeholder="min" min="0" inputmode="decimal" style="width:5rem">
         <input type="number" id="pmax" placeholder="max" min="0" inputmode="decimal" style="width:5rem">
@@ -155,7 +158,7 @@
       <p id="careerlegend" hidden></p>
       <p id="chiplegend">Trait chips show how many NFTs share that exact trait.</p>
       <p>The <strong>rarity rank</strong> badge is coloured by tier: <span class="rk t5">Top 1%</span> <span class="rk t4">Top 5%</span> <span class="rk t3">Top 15%</span> <span class="rk t2">Top 40%</span> <span class="rk t1">Common</span>.</p>
-      <p>Pre-computed over all <span id="supply">—</span> NFTs; prices and listings are live from Ebisu's Bay (only CRO-priced listings are ranked for value). Buying and making offers happen on Ebisu's Bay with your own wallet. Not financial advice.</p>
+      <p id="liveline">Pre-computed over all <span id="supply">—</span> NFTs; prices and listings are live from Ebisu's Bay (only CRO-priced listings are ranked for value). Buying and making offers happen on Ebisu's Bay with your own wallet. Not financial advice.</p>
     </div>
   </details>
 
@@ -175,12 +178,26 @@ const COLLECTIONS = [
   ['robin', 'Robin NFT'],
   ['crovians', 'Crovians'],
 ];
+// Ethereum collections — shown under an "Ethereum" group heading in the dropdown. Data chain:'ethereum'
+// flips the page to Ethereum RPCs + OpenSea links + the /api/eth-listings proxy for live for-sale.
+const ETH_COLLECTIONS = [
+  ['btfdrabbits', 'BTFD Rabbits'],
+  ['moonbirds', 'Moonbirds'],
+  ['moonbirds-mythics', 'Mythics'],
+  ['moonbirds-oddities', 'Oddities'],
+  ['bayc', 'BAYC'],
+  ['mayc', 'BAYC Mutants'],
+];
 let collSlug = 'brozo';
 const dataUrl = (slug) => `./data/${slug}/rarity.json`;
 const API = 'https://api.ebisusbay.com/listings';
-const RPCS = ['https://evm.cronos.org', 'https://cronos-evm-rpc.publicnode.com', 'https://cronos.drpc.org', 'https://1rpc.io/cro'];
-const MULTICALL = '0xcA11bde05977b3631167028862bE2a173976CA11';
+const CRONOS_RPCS = ['https://evm.cronos.org', 'https://cronos-evm-rpc.publicnode.com', 'https://cronos.drpc.org', 'https://1rpc.io/cro'];
+const ETH_RPCS = ['https://ethereum-rpc.publicnode.com', 'https://1rpc.io/eth', 'https://eth.llamarpc.com', 'https://eth.drpc.org'];
+const MULTICALL = '0xcA11bde05977b3631167028862bE2a173976CA11';   // same address on Cronos and Ethereum
 const CRO0 = '0x0000000000000000000000000000000000000000';
+const isEth = () => !!RAR && RAR.chain === 'ethereum';
+const CUR = () => isEth() ? 'ETH' : 'CRO';                         // listing currency label
+const activeRpcs = () => isEth() ? ETH_RPCS : CRONOS_RPCS;
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const $ = (s) => document.querySelector(s);
 
@@ -190,7 +207,9 @@ let WALLET = null;              // { addr, ids: [] } or null
 let method = 'rc';             // rc | ro  (ro = OpenRarity, rc = Combined)
 let view = 'sale';            // sale | all | wallet
 let CHASE = 10, RARE = 35, SHOW = 50, CAREER = null;
-const EB = (id) => `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}/${id}`;
+const itemUrl = (id) => isEth()
+  ? `https://opensea.io/item/ethereum/${RAR.contract}/${id}`
+  : `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}/${id}`;
 const statusEl = $('#status'), cardsEl = $('#cards'), countEl = $('#count');
 
 const rankOf = (t) => t[method];
@@ -223,6 +242,17 @@ function fillSorts() {
 async function fetchListings() {
   if (LISTINGS) return LISTINGS;
   const m = new Map();
+  if (isEth()) {
+    // Ethereum: no Ebisu. The /api/eth-listings Pages Function proxies OpenSea (holds the key) and
+    // returns the cheapest live ETH listing per token: { listings: { "<id>": <priceEth> } }.
+    const r = await fetch(`/api/eth-listings?slug=${encodeURIComponent(RAR.osSlug)}`, { headers: { accept: 'application/json' } });
+    if (!r.ok) throw new Error(`listings API ${r.status}`);
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    for (const [id, price] of Object.entries(j.listings || {})) m.set(String(id), { price: +price, cro: true, image: '', seller: '' });
+    LISTINGS = m;
+    return m;
+  }
   for (let page = 1; page <= 50; page++) {
     const r = await fetch(`${API}?collection=${RAR.contract}&state=0&pageSize=100&page=${page}&sortBy=price&direction=asc`, { headers: { accept: 'application/json' } });
     if (!r.ok) throw new Error(`Ebisu's API ${r.status}`);
@@ -307,20 +337,20 @@ function card(x, i, opts = {}) {
   const img = r.img || (RAR.imgBase + x.id + (RAR.imgExt || '.png'));   // canonical art, not the listing's cached image
   const careerTag = (CAREER && r.cv) ? `<span class="careertag" title="${esc(CAREER)} · held by ${r.cc}">${esc(r.cv)} · ${r.cc}</span>` : '';
   const priceHtml = opts.showPrice
-    ? `<span class="price stat">${x.price.toLocaleString()} CRO</span>`
-    : (listed && listed.cro ? `<span class="price stat">${listed.price.toLocaleString()} CRO</span>` : '<span class="price none">—</span>');
+    ? `<span class="price stat">${x.price.toLocaleString()} ${CUR()}</span>`
+    : (listed && listed.cro ? `<span class="price stat">${listed.price.toLocaleString()} ${CUR()}</span>` : '<span class="price none">—</span>');
   const listedBadge = (!opts.showPrice && listed) ? `<span class="listed">LISTED</span>` : '';
-  const buy = (listed) ? `<a class="btn small" href="${EB(x.id)}" target="_blank" rel="noopener">Buy ↗</a>` : '';
-  const offer = `<a class="btn ghost small" href="${EB(x.id)}" target="_blank" rel="noopener">${listed ? 'Offer ↗' : 'View / offer ↗'}</a>`;
+  const buy = (listed) ? `<a class="btn small" href="${itemUrl(x.id)}" target="_blank" rel="noopener">Buy ↗</a>` : '';
+  const offer = `<a class="btn ghost small" href="${itemUrl(x.id)}" target="_blank" rel="noopener">${listed ? 'Offer ↗' : 'View / offer ↗'}</a>`;
   return `<div class="card">
     <span class="pos">${opts.wallet ? '★' : '#' + (i + 1)}</span>${listedBadge}
-    <a class="thumb" href="${EB(x.id)}" target="_blank" rel="noopener" style="background-image:url('${esc(img)}')" aria-label="${esc(RAR.name)} #${esc(x.id)}" loading="lazy">${careerTag}</a>
+    <a class="thumb" href="${itemUrl(x.id)}" target="_blank" rel="noopener" style="background-image:url('${esc(img)}')" aria-label="${esc(RAR.name)} #${esc(x.id)}" loading="lazy">${careerTag}</a>
     <div class="body">
       <div class="name"><span>#${esc(x.id)}</span>${priceHtml}</div>
       <div class="meta stat">
         <span class="rk ${tier.cls}" title="${RAR.methods[method]} · ${tier.label}">rank ${rankOf(r)}</span>
         <span>of ${RAR.supply}</span>
-        ${opts.showPrice ? `<span>rarity/CRO ${x.value.toFixed(2)}</span>` : ''}
+        ${opts.showPrice ? `<span>rarity/${CUR()} ${x.value.toFixed(2)}</span>` : ''}
       </div>
       <div class="chips">${chipsFor(r)}</div>
       <div class="acts">${buy}${offer}</div>
@@ -344,7 +374,7 @@ function render() {
     if (q) rows = rows.filter((x) => x.id.includes(q));
     const shown = limit ? rows.slice(0, limit) : rows;
     const ranged = (pmin > 0 || pmax > 0);
-    countEl.textContent = `${floor ? `floor ${floor.toLocaleString()} CRO · ` : ''}${base.length} listed${ranged ? ` · ${rows.length} in range` : ''} · showing ${shown.length}`;
+    countEl.textContent = `${floor ? `floor ${floor.toLocaleString()} ${CUR()} · ` : ''}${base.length} listed${ranged ? ` · ${rows.length} in range` : ''} · showing ${shown.length}`;
     paint(shown, opts);
   } else if (view === 'wallet') {
     rows = sortList(listRows(WALLET.ids), sortKey);
@@ -369,6 +399,7 @@ function paint(shown, opts) {
 // ---- wallet lookup (ERC721Enumerable) --------------------------------------
 // Reads go through Multicall3 (many reads in one request) and move to the next server when one is busy (429) or down.
 async function rpcCall(to, data) {
+  const RPCS = activeRpcs();   // Cronos or Ethereum servers, by the active collection's chain
   let err;
   for (let n = 0; n < RPCS.length * 2; n++) {
     if (n === RPCS.length) await new Promise((ok) => setTimeout(ok, 1500));
@@ -460,13 +491,20 @@ function setMethod(m) {
 }
 
 function applyMeta() {
+  const eth = isEth();
+  const market = eth ? 'OpenSea' : "Ebisu's Bay";
   document.title = `${RAR.name} · rarity & best value`;
-  $('#h1').textContent = `${RAR.name} — rarity & best value`;
+  $('#h1').innerHTML = `${esc(RAR.name)}<br><span style="font-size:.62em">rarity &amp; best value</span>`;
   $('#wlabel').textContent = `Your wallet — see the rarity of the ${RAR.name} you own`;
-  $('#supply').textContent = RAR.supply;
+  $('#subline').textContent = `Live from ${market}. Rank what's for sale by best value, browse the whole collection, or check a wallet.`;
+  $('#pricelabel').textContent = `Price (${CUR()})`;
+  $('#market').innerHTML = `<option>${esc(market)}</option>`;   // current listings source (auto per collection)
+  $('#addr').placeholder = eth ? '0x… Ethereum address' : '0x… Cronos address';
+  $('#liveline').innerHTML = `Pre-computed over all ${RAR.supply} NFTs; prices and listings are live from ${esc(market)}`
+    + `${eth ? '' : ' (only CRO-priced listings are ranked for value)'}. Buying and making offers happen on ${esc(market)} with your own wallet. Not financial advice.`;
   if (RAR.avatar) {
     $('#avimg').src = RAR.avatar;
-    $('#avlink').href = `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}`;
+    $('#avlink').href = eth ? `https://opensea.io/collection/${RAR.osSlug}` : `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}`;
     $('#avlink').hidden = false;
   } else {
     $('#avlink').hidden = true;   // e.g. Brozo — logo comes from the site nav
@@ -514,7 +552,9 @@ async function switchCollection(slug) {
   $('#q').value = '';
   await load();
 }
-$('#coll').innerHTML = COLLECTIONS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+const optGroup = (label, list) => `<optgroup label="${label}">`
+  + list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('') + `</optgroup>`;
+$('#coll').innerHTML = optGroup('Cronos', COLLECTIONS) + optGroup('Ethereum', ETH_COLLECTIONS);
 $('#coll').value = collSlug;
 $('#coll').addEventListener('change', (e) => switchCollection(e.target.value));
 
