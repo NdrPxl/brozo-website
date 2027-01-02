@@ -301,7 +301,7 @@ function chipsFor(r) {
 function card(x, i, opts = {}) {
   const r = x.r, tier = rankTier(rankOf(r));
   const listed = LISTINGS && LISTINGS.get(x.id);
-  const img = x.image || r.img || (RAR.imgBase + x.id + '.png');
+  const img = r.img || (RAR.imgBase + x.id + (RAR.imgExt || '.png'));   // canonical art, not the listing's cached image
   const careerTag = (CAREER && r.cv) ? `<span class="careertag" title="${esc(CAREER)} · held by ${r.cc}">${esc(r.cv)} · ${r.cc}</span>` : '';
   const priceHtml = opts.showPrice
     ? `<span class="price stat">${x.price.toLocaleString()} CRO</span>`
