@@ -174,9 +174,10 @@ const COLLECTIONS = [
   ['castles', 'Knight Castles'],
   ['btfdcro', 'BTFDCro'],
   ['wolfies', 'Wolfies'],
-  ['cr00tsx', 'Cr00ts-X'],
-  ['robin', 'Robin NFT'],
-  // ['crovians', 'Crovians'],   // hidden for now (data still baked at data/crovians/)
+  // hidden for now (data still baked under data/<slug>/):
+  // ['cr00tsx', 'Cr00ts-X'],
+  // ['robin', 'Robin NFT'],
+  // ['crovians', 'Crovians'],
 ];
 // Ethereum collections — shown under an "Ethereum" group heading in the dropdown. Data chain:'ethereum'
 // flips the page to Ethereum RPCs + OpenSea links + the /api/eth-listings proxy for live for-sale.
@@ -185,8 +186,8 @@ const ETH_COLLECTIONS = [
   ['moonbirds', 'Moonbirds'],
   ['moonbirds-mythics', 'Mythics'],
   ['moonbirds-oddities', 'Oddities'],
-  ['bayc', 'BAYC'],
-  ['mayc', 'BAYC Mutants'],
+  // ['bayc', 'BAYC'],            // hidden for now (data still baked at data/bayc/)
+  // ['mayc', 'BAYC Mutants'],    // hidden for now (data still baked at data/mayc/)
 ];
 let collSlug = 'brozo';
 const dataUrl = (slug) => `./data/${slug}/rarity.json`;
