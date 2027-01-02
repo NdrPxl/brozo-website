@@ -92,6 +92,9 @@
   </div>
 
   <div class="toolbar">
+    <label class="field"><span>Collection</span>
+      <select id="coll"></select>
+    </label>
     <label class="field"><span>View</span>
       <span class="seg" id="view" role="tablist">
         <button type="button" data-v="sale" aria-pressed="true">For sale</button>
@@ -161,7 +164,16 @@
 </main>
 
 <script type="module">
-const RARITY_URL = './data/rarity.json';
+// supported collections — Brozo is the default; the dropdown swaps the pre-baked data + re-renders
+const COLLECTIONS = [
+  ['brozo', 'Brozo'],
+  ['btfdcro', 'BTFDCro'],
+  ['sise', 'SISE'],
+  ['wolfies', 'Wolfies'],
+  ['cr00tsx', 'Cr00ts-X'],
+];
+let collSlug = 'brozo';
+const dataUrl = (slug) => `./data/${slug}/rarity.json`;
 const API = 'https://api.ebisusbay.com/listings';
 const RPCS = ['https://evm.cronos.org', 'https://cronos-evm-rpc.publicnode.com', 'https://cronos.drpc.org', 'https://1rpc.io/cro'];
 const MULTICALL = '0xcA11bde05977b3631167028862bE2a173976CA11';
@@ -453,6 +465,8 @@ function applyMeta() {
     $('#avimg').src = RAR.avatar;
     $('#avlink').href = `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}`;
     $('#avlink').hidden = false;
+  } else {
+    $('#avlink').hidden = true;   // e.g. Brozo — logo comes from the site nav
   }
   const t = RAR.tiers || {};
   CHASE = t.chase ?? CHASE; RARE = t.rare ?? RARE; SHOW = t.show ?? SHOW;
@@ -474,7 +488,7 @@ async function load() {
   statusEl.style.display = ''; statusEl.className = 'sub';
   statusEl.textContent = 'Loading rarity data and live listings…';
   try {
-    if (!RAR) { RAR = await (await fetch(RARITY_URL)).json(); applyMeta(); }
+    if (!RAR) { RAR = await (await fetch(dataUrl(collSlug))).json(); applyMeta(); }
     fillSorts();
     await fetchListings();
     statusEl.style.display = 'none';
@@ -484,6 +498,20 @@ async function load() {
     statusEl.textContent = `Could not load listings: ${e.message}. Ebisu's Bay may be busy — try Refresh.`;
   }
 }
+
+// ---- collection switching --------------------------------------------------
+async function switchCollection(slug) {
+  if (slug === collSlug) return;
+  collSlug = slug;
+  RAR = null; LISTINGS = null;          // force a fresh fetch + re-render for the new collection
+  clearWallet();                         // a wallet's holdings don't carry across collections
+  $('#pmin').value = ''; $('#pmax').value = '';
+  $('#q').value = '';
+  await load();
+}
+$('#coll').innerHTML = COLLECTIONS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+$('#coll').value = collSlug;
+$('#coll').addEventListener('change', (e) => switchCollection(e.target.value));
 
 for (const b of $('#view').children) b.onclick = () => setView(b.dataset.v);
 for (const b of $('#method').children) b.onclick = () => setMethod(b.dataset.m);
