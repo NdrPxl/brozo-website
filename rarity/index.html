@@ -95,9 +95,6 @@
     <label class="field"><span>Collection</span>
       <select id="coll"></select>
     </label>
-    <label class="field"><span>Marketplace</span>
-      <select id="market" disabled title="Listings source — set automatically per collection; more sources coming"></select>
-    </label>
     <label class="field"><span>Show</span>
       <select id="limit">
         <option value="35" selected>top 35</option>
@@ -120,6 +117,9 @@
         <button type="button" data-v="sale" aria-pressed="true">For sale</button>
         <button type="button" data-v="all" aria-pressed="false">Whole collection</button>
       </span>
+    </label>
+    <label class="field" id="groupfield" hidden><span>Filter</span>
+      <span class="seg" id="group"></span>
     </label>
     <label class="field"><span>Rarity method</span>
       <span class="seg" id="method">
@@ -207,7 +207,10 @@ let LISTINGS = null;            // Map id -> { price, image, seller }
 let WALLET = null;              // { addr, ids: [] } or null
 let method = 'rc';             // rc | ro  (ro = OpenRarity, rc = Combined)
 let view = 'sale';            // sale | all | wallet
+let group = null;              // active named ID subset (e.g. 'GKK'), or null for all
+let GROUPSET = null;           // { name: Set(ids) } from RAR.groups, or null
 let CHASE = 10, RARE = 35, SHOW = 50, CAREER = null;
+const inGroup = (id) => !group || !GROUPSET || !GROUPSET[group] || GROUPSET[group].has(String(id));
 const itemUrl = (id) => isEth()
   ? `https://opensea.io/item/ethereum/${RAR.contract}/${id}`
   : `https://app.ebisusbay.com/collection/cronos/${RAR.ebisuSlug}/${id}`;
@@ -363,9 +366,11 @@ function render() {
   if (!RAR) return;
   const limit = +$('#limit').value, q = $('#q').value.trim().replace('#', '');
   const sortKey = $('#sort').value;
+  const gtag = group ? ` · ${group}` : '';
   let rows, opts = {};
   if (view === 'sale') {
-    const base = saleRows();
+    let base = saleRows();
+    if (group) base = base.filter((x) => inGroup(x.id));   // narrow listings to the selected ID set
     rows = sortSale(base, sortKey);
     opts = { showPrice: true };
     const floor = base.length ? Math.min(...base.map((x) => x.price)) : 0;
@@ -375,21 +380,25 @@ function render() {
     if (q) rows = rows.filter((x) => x.id.includes(q));
     const shown = limit ? rows.slice(0, limit) : rows;
     const ranged = (pmin > 0 || pmax > 0);
-    countEl.textContent = `${floor ? `floor ${floor.toLocaleString()} ${CUR()} · ` : ''}${base.length} listed${ranged ? ` · ${rows.length} in range` : ''} · showing ${shown.length}`;
+    countEl.textContent = `${floor ? `floor ${floor.toLocaleString()} ${CUR()} · ` : ''}${base.length} listed${gtag}${ranged ? ` · ${rows.length} in range` : ''} · showing ${shown.length}`;
     paint(shown, opts);
   } else if (view === 'wallet') {
     rows = sortList(listRows(WALLET.ids), sortKey);
+    if (group) rows = rows.filter((x) => inGroup(x.id));
     opts = { wallet: true };
     if (q) rows = rows.filter((x) => x.id.includes(q));
     const shown = limit ? rows.slice(0, limit) : rows;
-    const listedN = WALLET.ids.filter((id) => LISTINGS && LISTINGS.has(id)).length;
-    countEl.textContent = `${WALLET.ids.length} owned · ${listedN} listed · showing ${shown.length}`;
+    const ownedN = group ? WALLET.ids.filter((id) => inGroup(id)).length : WALLET.ids.length;
+    const listedN = WALLET.ids.filter((id) => inGroup(id) && LISTINGS && LISTINGS.has(id)).length;
+    countEl.textContent = `${ownedN} owned${gtag} · ${listedN} listed · showing ${shown.length}`;
     paint(shown, opts);
   } else {
     rows = sortList(listRows(Object.keys(RAR.tokens)), sortKey);
+    if (group) rows = rows.filter((x) => inGroup(x.id));
+    const total = group ? rows.length : RAR.supply;
     if (q) rows = rows.filter((x) => x.id.includes(q));
     const shown = limit ? rows.slice(0, limit) : rows;
-    countEl.textContent = `${RAR.supply} total · showing ${shown.length}`;
+    countEl.textContent = `${total} total${gtag} · showing ${shown.length}`;
     paint(shown, opts);
   }
 }
@@ -490,6 +499,11 @@ function setMethod(m) {
   for (const b of $('#method').children) b.setAttribute('aria-pressed', b.dataset.m === m);
   render();
 }
+function setGroup(g) {
+  group = g;
+  for (const b of $('#group').children) b.setAttribute('aria-pressed', (b.dataset.g || '') === (g || ''));
+  render();
+}
 
 function applyMeta() {
   const eth = isEth();
@@ -499,7 +513,6 @@ function applyMeta() {
   $('#wlabel').textContent = `Your wallet — see the rarity of the ${RAR.name} you own`;
   $('#subline').textContent = `Live from ${market}. Rank what's for sale by best value, browse the whole collection, or check a wallet.`;
   $('#pricelabel').textContent = `Price (${CUR()})`;
-  $('#market').innerHTML = `<option>${esc(market)}</option>`;   // current listings source (auto per collection)
   $('#addr').placeholder = eth ? '0x… Ethereum address' : '0x… Cronos address';
   $('#liveline').innerHTML = `Pre-computed over all ${RAR.supply} NFTs; prices and listings are live from ${esc(market)}`
     + `${eth ? '' : ' (only CRO-priced listings are ranked for value)'}. Buying and making offers happen on ${esc(market)} with your own wallet. Not financial advice.`;
@@ -525,6 +538,19 @@ function applyMeta() {
       + `and the sort menu adds <em>${esc(CAREER)} rarity</em> and <em>${esc(CAREER)} rarity ÷ price</em>.`;
   } else {
     cl.hidden = true; cl.innerHTML = '';   // career dimension is Brozo-only; clear it on other collections
+  }
+  // named ID subsets -> a filter toggle (All / <group>), shown only when the data declares groups
+  group = null; GROUPSET = null;
+  const gf = $('#groupfield'), gseg = $('#group');
+  if (RAR.groups && Object.keys(RAR.groups).length) {
+    GROUPSET = {};
+    for (const [k, ids] of Object.entries(RAR.groups)) GROUPSET[k] = new Set(ids.map(String));
+    gseg.innerHTML = `<button type="button" data-g="" aria-pressed="true">All</button>`
+      + Object.keys(RAR.groups).map((n) => `<button type="button" data-g="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
+    for (const b of gseg.children) b.onclick = () => setGroup(b.dataset.g || null);
+    gf.hidden = false;
+  } else {
+    gseg.innerHTML = ''; gf.hidden = true;
   }
 }
 
