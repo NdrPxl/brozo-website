@@ -95,12 +95,29 @@
     <label class="field"><span>Collection</span>
       <select id="coll"></select>
     </label>
-    <label class="field"><span>View</span>
+    <label class="field"><span>Market</span>
       <span class="seg" id="view" role="tablist">
         <button type="button" data-v="sale" aria-pressed="true">For sale</button>
         <button type="button" data-v="all" aria-pressed="false">Whole collection</button>
       </span>
     </label>
+    <label class="field"><span>Show</span>
+      <select id="limit">
+        <option value="35" selected>top 35</option>
+        <option value="50">top 50</option>
+        <option value="100">top 100</option>
+        <option value="250">top 250</option>
+        <option value="0">all</option>
+      </select>
+    </label>
+    <label class="field"><span>Token</span>
+      <input type="search" id="q" placeholder="e.g. 2744">
+    </label>
+    <span class="sub stat" id="count" style="align-self:flex-end;margin-bottom:.5rem"></span>
+    <button type="button" class="btn ghost small" id="refresh">Refresh</button>
+  </div>
+
+  <div class="toolbar" style="margin-top:.1rem">
     <label class="field"><span>Rarity method</span>
       <span class="seg" id="method">
         <button type="button" data-m="rc" aria-pressed="true">Combined</button>
@@ -117,23 +134,6 @@
         <button type="button" class="btn ghost small" id="floorbtn" title="Set max to floor + 20%">Floor +20%</button>
       </span>
     </label>
-  </div>
-
-  <div class="toolbar" style="margin-top:.1rem">
-    <label class="field"><span>Show</span>
-      <select id="limit">
-        <option value="35" selected>top 35</option>
-        <option value="50">top 50</option>
-        <option value="100">top 100</option>
-        <option value="250">top 250</option>
-        <option value="0">all</option>
-      </select>
-    </label>
-    <label class="field"><span>Token</span>
-      <input type="search" id="q" placeholder="e.g. 2744">
-    </label>
-    <span class="sub stat" id="count" style="align-self:flex-end;margin-bottom:.5rem"></span>
-    <button type="button" class="btn ghost small" id="refresh">Refresh</button>
   </div>
 
   <div class="wallet">
@@ -169,11 +169,11 @@ const COLLECTIONS = [
   ['brozo', 'Brozo'],
   ['sise', 'SISE'],
   ['castles', 'Knight Castles'],
+  ['btfdcro', 'BTFDCro'],
   ['wolfies', 'Wolfies'],
   ['cr00tsx', 'Cr00ts-X'],
   ['robin', 'Robin NFT'],
   ['crovians', 'Crovians'],
-  ['btfdcro', 'BTFDCro'],
 ];
 let collSlug = 'brozo';
 const dataUrl = (slug) => `./data/${slug}/rarity.json`;
